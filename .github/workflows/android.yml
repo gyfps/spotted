@@ -58,3 +58,44 @@ jobs:
           files: spotted.apk
           body: |
             Spotted for Android (Solana Seeker). Install `spotted.apk`, open it, and tap "Try a sample receipt" if you have no receipt at hand.
+
+  emulator:
+    needs: build
+    if: ${{ github.event.inputs.demo == 'true' || contains(github.event.head_commit.message, '[e2e]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: spotted-apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: FakeWallet (Solana Mobile's test wallet)
+        run: curl -fsSL --retry 3 -o fakewallet.apk https://github.com/solana-mobile/mobile-wallet-adapter/releases/download/v2.2.1/fakewallet-v1-debug.apk
+      - name: Run on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene
+          disable-animations: false
+          script: |
+            mkdir -p out
+            adb shell settings put system screen_off_timeout 1800000
+            (adb shell screenrecord --bit-rate 8000000 --time-limit 180 /sdcard/run.mp4 &) ; sleep 1
+            python3 scripts/e2e.py spotted.apk fakewallet.apk out ; echo $? > out/exit_code
+            adb shell pkill -SIGINT screenrecord || true ; sleep 3
+            adb pull /sdcard/run.mp4 out/run.mp4 || true
+            adb logcat -d -s Spotted:* AndroidRuntime:E > out/logcat.txt || true
+            test "$(cat out/exit_code)" = "0"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-run
+          path: out/
