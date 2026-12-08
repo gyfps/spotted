@@ -101,6 +101,8 @@ class ReceiptParserTest {
         assertEquals(1234.5, parser.parseNumber("1,234.50")!!, 0.001)
         assertEquals(1234.5, parser.parseNumber("1.234,50")!!, 0.001)
         assertEquals("COKE" to 2.48, parser.splitAmount("COKE 2.48 F"))
+        assertEquals("2X4X8 STUD", parser.splitAmount("2X4X8 STUD 4.12").first)
+        assertEquals("BIG MAC", parser.splitAmount("2 x BIG MAC 9.98").first)
         assertEquals(-1.0, parser.splitAmount("COUPON -1.00").second!!, 0.001)
     }
 

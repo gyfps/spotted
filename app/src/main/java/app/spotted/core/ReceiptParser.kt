@@ -79,7 +79,10 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
             }
             val amt = row.amount
             if (i >= itemEnd || amt == null || amt <= 0 || isMeta(row.label)) return@forEachIndexed
-            val m = matches.firstOrNull { it.company.kind != "card" } ?: return@forEachIndexed
+            // The store's own brands may be ordinary words (Husky, Great Value); count them for the store.
+            val m = matches.firstOrNull { it.company.kind != "card" }
+                ?: merchantT?.let { mt -> catalog.match(row.text, allowWeak = true).firstOrNull { it.company.t == mt } }
+                ?: return@forEachIndexed
             out[i] = row.copy(t = m.company.t, role = if (m.company.t == merchantT) "store" else "item")
             if (m.company.t == merchantT) return@forEachIndexed // store brands are the store's money
             val prev = items[m.company.t]
@@ -129,7 +132,7 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
 
     private val trailingCodes = Regex("""(\s+[A-Z*#]{1,2}|\s*[*])+$""")
     private val priceAtEnd = Regex("""(-)?\s?[$€£]?\s?(-)?(\d{1,5}(?:[.,]\d{3})*[.,]\d{2})\s?(?:[$€£]|EUR|USD|GBP)?(-)?$""")
-    private val leadingQty = Regex("""^\s*(\d{1,3}\s*[xX@]\s*|\d{1,2}\s+(?=[A-Za-z]))""")
+    private val leadingQty = Regex("""^\s*(\d{1,3}\s*[xX@]\s+|\d{1,3}\s*@\s*|\d{1,2}\s+(?=[A-Za-z]))""")
 
     fun splitAmount(text: String): Pair<String, Double?> {
         val t = text.trim().replace(trailingCodes, "").trim()
