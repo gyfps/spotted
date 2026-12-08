@@ -46,7 +46,7 @@ import java.util.Locale
 private val dayFmt = DateTimeFormatter.ofPattern("MMM d", Locale.US)
 fun shortDay(iso: String): String = runCatching { LocalDate.parse(iso).format(dayFmt) }.getOrDefault(iso)
 
-val SAMPLES = listOf("walmart.png", "mcdonalds.png", "pharmacy.png", "homedepot.png")
+val SAMPLES = listOf("walmart.png", "mcdonalds.png", "pharmacy.png", "homedepot.jpg")
 
 @Composable
 fun HomeScreen(vm: AppViewModel, activity: ComponentActivity) {
