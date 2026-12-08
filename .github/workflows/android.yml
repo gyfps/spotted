@@ -99,3 +99,10 @@ jobs:
         with:
           name: emulator-run
           path: out/
+      - name: Publish run to the e2e branch
+        if: always()
+        run: |
+          cd out
+          git init -q -b e2e && git add -A
+          git -c user.name=spotted-bot -c user.email=spotted-bot@users.noreply.github.com commit -qm "e2e run ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" e2e

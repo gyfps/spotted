@@ -59,6 +59,8 @@ def need(pattern, timeout=25, exact=False):
     if not r:
         shot('FAILED_' + re.sub(r'\W+', '_', pattern)[:30])
         texts = [label(n).strip() for n in nodes() if label(n).strip()]
+        crash = subprocess.run(['adb', 'logcat', '-d', '-t', '400', '*:E'], capture_output=True, text=True).stdout
+        print('\n'.join(l for l in crash.splitlines() if 'spotted' in l.lower() or 'AndroidRuntime' in l or 'FATAL' in l)[-6000:])
         raise SystemExit(f'Missing on screen: {pattern!r}\nVisible: {texts[:60]}')
     print(f'  saw {r[2][:70]!r}')
     return r
