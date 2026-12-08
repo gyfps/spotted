@@ -35,9 +35,9 @@ the same dollars as their stock today: $2,882.84 (+10.7%)
 prices: CoinGecko API, data/market.json updated 2026-12-08
 ```
 
-**Buying the slice, measured too.** Every data build quotes a $10 USDC buy of each of the 56 xStocks through Jupiter and compares the price per token with CoinGecko's. On 8 Dec 2026 the median route cost **3.6% more than CoinGecko's price**, and 39 of 56 were more than 1.5% over (`fair` in [`data/market.json`](data/market.json), per company as `prem`). That is why the buy sheet shows the premium for your exact amount before you sign, warns above 5%, and flags thin pools.
-
 Spending is gone the moment you pay. The same money as stock would have been $277.71 more a year later (and could as easily have been less: PepsiCo fell). Spotted makes that comparison for your own receipts, every day, and lets you close the gap a slice at a time.
+
+**Buying the slice, measured too.** Every data build quotes a $10 USDC buy of each of the 56 xStocks through Jupiter and compares the price per token with CoinGecko's. On 8 Dec 2026 the median route cost **3.6% more than CoinGecko's price**, and 39 of 56 were more than 1.5% over (`fair` in [`data/market.json`](data/market.json), per company as `prem`). That is why the buy sheet shows the premium for your exact amount before you sign, warns above 5%, and flags thin pools.
 
 ## What it does
 
