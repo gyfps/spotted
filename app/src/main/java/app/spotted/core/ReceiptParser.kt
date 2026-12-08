@@ -6,8 +6,9 @@ import kotlin.math.abs
 import kotlin.math.max
 
 /** One line of text found by OCR, with its box in image pixels. */
-data class OcrLine(val text: String, val left: Int, val top: Int, val right: Int, val bottom: Int) {
+data class OcrLine(val text: String, val left: Int, val top: Int, val right: Int, val bottom: Int, val angle: Float = 0f) {
     val cy get() = (top + bottom) / 2
+    val cx get() = (left + right) / 2
     val height get() = bottom - top
 }
 
@@ -104,12 +105,18 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
 
     fun groupRows(lines: List<OcrLine>): List<Row> {
         if (lines.isEmpty()) return emptyList()
-        val h = lines.map { it.height }.sorted()[lines.size / 2].coerceAtLeast(1)
-        val sorted = lines.filter { it.text.isNotBlank() }.sortedBy { it.cy }
+        // A photo is rarely square to the receipt: a 3° tilt moves the price at the right edge a whole
+        // line down from its label. Undo the receipt's tilt (the median line angle) before pairing.
+        val tilt = Math.toRadians(lines.map { it.angle.toDouble() }.sorted()[lines.size / 2])
+        val k = kotlin.math.tan(tilt)
+        fun y(l: OcrLine) = l.cy - k * l.cx
+        val heights = lines.map { it.height }.sorted()
+        val h = heights[heights.size / 2].coerceAtLeast(1)
+        val sorted = lines.filter { it.text.isNotBlank() }.sortedBy { y(it) }
         val groups = mutableListOf<MutableList<OcrLine>>()
         for (l in sorted) {
             val g = groups.lastOrNull()
-            if (g != null && abs(g.map { it.cy }.average() - l.cy) < h * 0.55) g += l else groups += mutableListOf(l)
+            if (g != null && abs(g.map { y(it) }.average() - y(l)) < h * 0.55) g += l else groups += mutableListOf(l)
         }
         return groups.map { g ->
             val text = g.sortedBy { it.left }.joinToString("  ") { it.text.trim() }

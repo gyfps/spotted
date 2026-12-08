@@ -39,7 +39,7 @@ object Ocr {
     suspend fun read(image: InputImage): Text = text.process(image).await()
 
     fun lines(t: Text): List<OcrLine> = t.textBlocks.flatMap { b ->
-        b.lines.mapNotNull { l -> l.boundingBox?.let { OcrLine(l.text, it.left, it.top, it.right, it.bottom) } }
+        b.lines.mapNotNull { l -> l.boundingBox?.let { OcrLine(l.text, it.left, it.top, it.right, it.bottom, l.angle) } }
     }
 
     suspend fun barcode(image: InputImage): String? =

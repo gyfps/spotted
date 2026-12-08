@@ -83,6 +83,20 @@ class ReceiptParserTest {
         assertNull(catalog.fuzzyStore("BANANAS"))
     }
 
+    @Test fun `pairs labels and prices on a tilted photo`() {
+        // 4° clockwise: the price boxes on the right sit ~46 px lower than their labels.
+        val drop = (kotlin.math.tan(Math.toRadians(4.0)) * 660).toInt()
+        val rows = listOf("WALMART" to null, "COKE ZERO" to "2.48", "DORITOS" to "4.28", "TIDE PODS" to "13.97", "TOTAL" to "20.73")
+        val tilted = rows.flatMapIndexed { i, (l, a) ->
+            val y = 100 + i * 34
+            listOfNotNull(OcrLine(l, 40, y, 200, y + 24, 4f), a?.let { OcrLine(it, 700, y + drop, 780, y + drop + 24, 4f) })
+        }
+        val r = parser.parse(tilted)
+        assertEquals(20.73, r.total!!, 0.001)
+        assertEquals(2.48, r.hits.first { it.t == "KO" }.amount, 0.001)
+        assertEquals(13.97, r.hits.first { it.t == "PG" }.amount, 0.001)
+    }
+
     @Test fun `amounts parse in both styles`() {
         assertEquals(1234.5, parser.parseNumber("1,234.50")!!, 0.001)
         assertEquals(1234.5, parser.parseNumber("1.234,50")!!, 0.001)
