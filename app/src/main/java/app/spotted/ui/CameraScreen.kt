@@ -71,7 +71,21 @@ fun CameraScreen(vm: AppViewModel, product: Boolean) {
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let { vm.scanUri(it) } }
     val live by vm.live.collectAsState()
     val busy by vm.busy.collectAsState()
-    val capture = remember { ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY).build() }
+    // About 5 MP is plenty for receipt text and keeps the bitmap small enough to read quickly on the phone.
+    val capture = remember {
+        ImageCapture.Builder()
+            .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
+            .setResolutionSelector(
+                androidx.camera.core.resolutionselector.ResolutionSelector.Builder()
+                    .setResolutionStrategy(
+                        androidx.camera.core.resolutionselector.ResolutionStrategy(
+                            android.util.Size(1920, 2560),
+                            androidx.camera.core.resolutionselector.ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER,
+                        )
+                    ).build()
+            )
+            .build()
+    }
     val executor = remember { Executors.newSingleThreadExecutor() }
 
     LaunchedEffect(Unit) { if (!granted) askCamera.launch(Manifest.permission.CAMERA) }
@@ -90,6 +104,15 @@ fun CameraScreen(vm: AppViewModel, product: Boolean) {
                 if (product) {
                     val analysis = ImageAnalysis.Builder()
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                        .setResolutionSelector(
+                            androidx.camera.core.resolutionselector.ResolutionSelector.Builder()
+                                .setResolutionStrategy(
+                                    androidx.camera.core.resolutionselector.ResolutionStrategy(
+                                        android.util.Size(1280, 960),
+                                        androidx.camera.core.resolutionselector.ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER,
+                                    )
+                                ).build()
+                        )
                         .build()
                     analysis.setAnalyzer(executor) { proxy: ImageProxy ->
                         if (vm.wantsFrame()) {
