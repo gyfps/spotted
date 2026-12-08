@@ -12,10 +12,10 @@ An Android app for the Solana Seeker, built for the *Long Tail* hackathon (CoinG
 
 | | |
 |---|---|
-| Try it in 30 seconds | Install [`spotted.apk`](https://github.com/gyfps/spotted/releases/latest/download/spotted.apk), open it, tap **Try a sample receipt**. Four sample receipts are bundled; they go through the same on-device OCR as a photo. |
+| Try it in 30 seconds | Install [`spotted.apk`](https://github.com/gyfps/spotted/releases/latest/download/spotted.apk), open it, tap **Try a sample receipt**. Six sample receipts are bundled (Walmart, McDonald's, a pharmacy, a tilted photo of a Home Depot receipt, an Uber Eats e-mail, Costco); they go through the same on-device OCR as a photo. |
 | No phone? | `spotted-emulator.apk` in the same release runs on an x86_64 Android emulator. Install Solana Mobile's [FakeWallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases) to connect and sign without funds. |
 | What is live | CoinGecko market data (daily file + live GeckoTerminal prices), Jupiter quotes and swap transactions on **mainnet**, signing over Mobile Wallet Adapter, Open Food Facts lookups. A real buy spends real USDC, SOL or SKR from your wallet: $1 of SOL is enough to try it (the app warns, before you sign, if the wallet can't cover the amount). |
-| What is a sample | The four bundled receipts (rendered by [`scripts/make_samples.py`](scripts/make_samples.py)). In the demo video the wallet is FakeWallet, so the swap is signed but not sent. |
+| What is a sample | The six bundled receipts (rendered by [`scripts/make_samples.py`](scripts/make_samples.py)). In the demo video the wallet is FakeWallet, so the swap is signed but not sent. |
 | Evidence | Every push builds the APK, runs the [unit tests](app/src/test/java/app/spotted/core/ReceiptParserTest.kt) and an [end-to-end run on an emulator](scripts/e2e.py) ([CI](https://github.com/gyfps/spotted/actions/workflows/android.yml)); screenshots of each step are pushed to the [`e2e` branch](https://github.com/gyfps/spotted/tree/e2e). |
 | No key in the app | CoinGecko is called by a scheduled GitHub Action that publishes [`data/market.json`](data/market.json); the APK only reads that file and keyless endpoints. |
 
@@ -37,7 +37,7 @@ prices: CoinGecko API, data/market.json updated 2026-12-08
 
 Spending is gone the moment you pay. The same money as stock would have been $281.00 more a year later (and could as easily have been less: PepsiCo fell). Spotted makes that comparison for your own receipts, every day, and lets you close the gap a slice at a time.
 
-**Buying the slice, measured too.** Every data build quotes a $10 USDC buy of each tokenized stock through Jupiter and compares the price per token with CoinGecko's. On 8 Dec 2026 the median route cost **3.6% more than CoinGecko's price**, and 39 of 56 were more than 1.5% over (`fair` in [`data/market.json`](data/market.json), per company as `prem`). That is why the buy sheet shows the premium for your exact amount before you sign, warns above 5%, and flags thin pools.
+**Buying the slice, measured too.** Every data build quotes a $10 USDC buy of each tokenized stock through Jupiter and compares the price per token with CoinGecko's. On 8 Dec 2026, across the 64 tokens Jupiter could route, the median buy cost **2.9% more than CoinGecko's price** and 38 were more than 1.5% over; the Backpack pools were the closest, mostly within 0.5% (`fair` in [`data/market.json`](data/market.json), per company as `prem`). That is why the buy sheet shows the premium for your exact amount before you sign, warns above 5%, and flags thin pools.
 
 ## What it does
 
@@ -46,7 +46,7 @@ Spending is gone the moment you pay. The same money as stock would have been $28
 3. **Watch your shadow portfolio.** Every dollar is bought, on paper, as that company's stock at the close of the day you spent it, and marked to today's price: *"If you'd owned what you bought: $212.70, +10.6% on $192.31 spent."*
 4. **Own a slice for real.** Each company is a tokenized stock on Solana: an xStock (Backed) where there is one, otherwise a Backpack or Ondo Global Markets token. Companies whose token has no Solana pool yet (most Ondo tokens) are tracked but not bought. One tap gets a Jupiter quote in USDC, SOL or SKR (the app checks your balance first and suggests SOL if you have no USDC), your Seeker wallet signs it over Mobile Wallet Adapter, and the slice lands in your wallet. *"What you spent"* is one of the amounts: buy back what you just paid them. Before you sign, a **fair-price check** compares what the route charges per token with CoinGecko's price and warns when it is more than 5% above.
 5. **Fix what it got wrong.** Tap any line of the reprinted receipt to give it to another company, or to none; the split is recomputed on the spot.
-6. **Subscriptions count too.** Add Netflix, Prime, iCloud, Game Pass, Claude Pro… and the shadow portfolio buys their stock on each monthly payment day: *"Netflix has cost you $215.88 in 12 months. As NFLX, bought each payment day: $163.72 (−24.2%)."*
+6. **Subscriptions count too.** Add Netflix, Prime, iCloud, Game Pass, Claude Pro… and the shadow portfolio buys their stock on each monthly payment day: *"Netflix has cost you $215.88 in 12 months. As NFLX, bought each payment day: $165.01 (−23.6%)."*
 7. **Spot products, too.** Point at a barcode or a brand on a label: *"Doritos is made by PepsiCo."*
 8. **Keep it on your home screen.** A widget with your shadow portfolio, and a Sunday digest: *"This week: $84 to 6 companies. As their stock instead: +$1.20."*
 
@@ -66,9 +66,9 @@ Spending is gone the moment you pay. The same money as stock would have been $28
 |---|---|---|
 | Prices, 24h/7d/30d change, token market cap and volume for 75 companies (xStocks, Backpack, Ondo) | `GET /coins/markets?ids=…&price_change_percentage=24h,7d,30d,1y` | daily job → app |
 | Solana mint of each tokenized stock | `GET /coins/list?include_platform=true` | daily job |
-| One year of daily closes per company (the shadow portfolio buys at these) | `GET /coins/{id}/market_chart?days=365&interval=daily` | daily job → app |
+| One year of daily closes per company (the shadow portfolio buys at these), smoothed for misprints | `GET /coins/{id}/market_chart?days=365&interval=daily` once per company, then topped up daily from `GET /coins/markets?sparkline=true` | daily job → app |
 | EUR/GBP receipts converted to USD | `GET /exchange_rates` | daily job → app |
-| SKR price, to quote purchases in SKR | `GET /simple/price?ids=seeker` | daily job → app |
+| SKR and SOL prices, to quote purchases in SKR or SOL | `GET /simple/price?ids=seeker,solana` | daily job → app |
 | Liquidity, volume, top pool and DEX of each token on Solana | GeckoTerminal `GET /networks/solana/tokens/multi/{mints}` | daily job → app |
 | Live prices while the app is open | GeckoTerminal `GET /simple/networks/solana/token_price/{mints}` | app, every 5 minutes |
 
@@ -82,7 +82,7 @@ receipt photo ──ML Kit OCR (on device)──► lines with boxes
           └─► Catalog: 75 companies × ~600 brand, store and receipt spellings (data/brands.json)
                  ├─► who got the money (store gets what is left after the named brands)
                  └─► Shadow: buy each amount at the close of that day (CoinGecko history)
-company ──Jupiter quote (USDC or SKR → tokenized stock)──► Seeker Connect (MWA) signs ──► Solana
+company ──Jupiter quote (USDC, SOL or SKR → tokenized stock)──► Seeker Connect (MWA) signs ──► Solana
 ```
 
 - **Brand map.** [`data/brands.json`](data/brands.json) maps what people buy to who earns it: products (Sprite, Pampers, Gatorade, Ozempic, Marlboro…), stores and services (Walmart, Sam's Club, McDonald's, Uber Eats, Netflix, Starlink, Claude…) and card networks. Ordinary words that are also brands (*Apple*, *Always*, *Dawn*) only count in a receipt's header or on a product label, so a line of "APPLES GALA" stays fruit.
@@ -93,7 +93,7 @@ Code map: [`core/`](app/src/main/java/app/spotted/core) (catalog, receipt parser
 
 ## Demo
 
-**[Watch the 2½-minute demo (docs/demo.mp4)](docs/demo.mp4)**: receipts scanned and a line fixed, an e-mailed Uber Eats receipt, a Netflix subscription, the shadow portfolio, a company, a quote in USDC and SKR with the fair-price check, signing over Mobile Wallet Adapter, a product, the digest and the widget. Recorded on an Android emulator by [`scripts/demo.py`](scripts/demo.py) in CI, with Solana Mobile's FakeWallet standing in for a funded Seeker wallet.
+**[Watch the 2½-minute demo (docs/demo.mp4)](docs/demo.mp4)**: receipts scanned and a line fixed, an e-mailed Uber Eats receipt, a Netflix subscription, the shadow portfolio, a company, a quote in USDC, SKR and SOL with the fair-price check, signing over Mobile Wallet Adapter, a product, the digest and the widget. Recorded on an Android emulator by [`scripts/demo.py`](scripts/demo.py) in CI, with Solana Mobile's FakeWallet standing in for a funded Seeker wallet.
 
 | Receipt | Fix a line | E-mailed receipt | Subscription | Shadow portfolio |
 |---|---|---|---|---|
@@ -123,7 +123,7 @@ node scripts/build-data.mjs     # refresh market data (or use the committed snap
 
 ## Tested on an emulator, every push
 
-[`.github/workflows/android.yml`](.github/workflows/android.yml) builds the APK, runs the unit tests, and then drives the release build on an Android 14 emulator with Solana Mobile's **FakeWallet** ([`scripts/e2e.py`](scripts/e2e.py)): scan four receipts, open a company, quote in USDC and SKR, connect over MWA, sign the swap, preview the digest, pin the widget and spot a product from a photo. Every step is checked on screen and screenshotted.
+[`.github/workflows/android.yml`](.github/workflows/android.yml) builds the APK, runs the unit tests, and then drives the release build on an Android 14 emulator with Solana Mobile's **FakeWallet** ([`scripts/e2e.py`](scripts/e2e.py)): scan four receipts and fix a line, read an e-mailed receipt from Photos, add a subscription, open a company, quote in USDC and SKR, connect over MWA, sign the swap, preview the digest, pin the widget and spot a product from a photo. Every step is checked on screen and screenshotted.
 
 ## Limits, honestly
 
