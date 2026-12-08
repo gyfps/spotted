@@ -369,7 +369,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val b = _buy.value ?: return@launch
         val q = b.quote ?: return@launch
         val user = _wallet.value.address ?: return@launch toast("Connect a wallet first")
-        shortfall(b.pay, q.inAmount)?.let { msg -> _buy.update { it?.copy(error = msg) }; return@launch }
         _buy.update { it?.copy(step = "Building the swap", error = null) }
         try {
             val tx = jupiter.swapTransaction(q, user)
