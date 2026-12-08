@@ -29,6 +29,7 @@ fun compact(x: Double): String = when {
 }
 
 fun tokens(x: Double): String = when {
+    x == 0.0 -> "0"
     x >= 100 -> DecimalFormat("#,##0.00", sym).format(x)
     x >= 1 -> DecimalFormat("0.0000", sym).format(x)
     else -> DecimalFormat("0.000000", sym).format(x)

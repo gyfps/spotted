@@ -27,6 +27,7 @@ import app.spotted.data.Store
 import app.spotted.scan.Ocr
 import app.spotted.scan.OpenFoodFacts
 import app.spotted.widget.WidgetSnapshot
+import app.spotted.work.WeeklyDigest
 import com.funkatronics.encoders.Base58
 import com.google.mlkit.vision.common.InputImage
 import com.solanamobile.seekerconnect.DappIdentity
@@ -262,6 +263,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _live.value = null
         replaceCameraWith(Screen.CompanyPage(spot.company.t))
         toast("Spotted ${spot.company.short}")
+    }
+
+    /** Send the Sunday digest now, so you can see what it looks like. */
+    fun previewDigest() = viewModelScope.launch {
+        val ctx = getApplication<SpottedApp>()
+        val d = WeeklyDigest.compose(ctx)
+        if (d == null) toast("Scan a receipt first") else WeeklyDigest.notify(ctx, d.first, d.second)
+    }
+
+    /** Ask the launcher to put the shadow-portfolio widget on the home screen. */
+    fun pinWidget() {
+        val ctx = getApplication<SpottedApp>()
+        val mgr = android.appwidget.AppWidgetManager.getInstance(ctx)
+        if (!mgr.isRequestPinAppWidgetSupported) return toast("Long-press your home screen, tap Widgets, then find Spotted")
+        mgr.requestPinAppWidget(android.content.ComponentName(ctx, app.spotted.widget.SpottedWidgetReceiver::class.java), null, null)
     }
 
     fun deleteScan(id: String) = viewModelScope.launch { store.delete(id); back() }

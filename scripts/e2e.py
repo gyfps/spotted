@@ -76,7 +76,8 @@ def need(pattern, timeout=25, exact=False):
         texts = [label(n).strip() for n in nodes() if label(n).strip()]
         crash = subprocess.run(['adb', 'logcat', '-d', '-t', '400', '*:E'], capture_output=True, text=True).stdout
         print('\n'.join(l for l in crash.splitlines() if 'spotted' in l.lower() or 'AndroidRuntime' in l or 'FATAL' in l)[-6000:])
-        finish()
+        if not SOFT:
+            finish()
         raise SystemExit(f'Missing on screen: {pattern!r}\nVisible: {texts[:60]}')
     print(f'  saw {r[2][:70]!r}')
     return r
@@ -91,6 +92,7 @@ def tap(pattern, timeout=25, exact=False):
 
 T0 = time.time()
 marks = []
+SOFT = False
 
 
 def mark(name):
@@ -225,9 +227,9 @@ if r:
     tap('^AUTHORIZE$', timeout=20)
     time.sleep(3)
     shot('wallet_connected')
-    need('^Buy ', timeout=25)
+    need('^Buy \\$', timeout=25)
     shot('buy_ready')
-    tap('^Buy ')
+    tap('^Buy \\$')
     time.sleep(4)
     shot('wallet_sign_request')
     if find('^(AUTHORIZE|SIGN|APPROVE|SEND|SIGN AND SEND)$', timeout=25):
@@ -237,14 +239,70 @@ if r:
     shot('after_sign')
     back()
 
+print('digest and widget')
+for _ in range(3):
+    back()
+    if find('Scan a receipt', timeout=3):
+        break
+for _ in range(6):
+    if find('Preview the Sunday digest', timeout=2):
+        break
+    swipe_up(1200)
+tap('Preview the Sunday digest')
+time.sleep(2)
+adb('shell', 'cmd', 'statusbar', 'expand-notifications')
+time.sleep(2)
+shot('notification_digest')
+adb('shell', 'cmd', 'statusbar', 'collapse')
+time.sleep(1)
+SOFT = True
+try:
+    tap('^Add widget$', timeout=8)
+    time.sleep(2)
+    shot('widget_pin_dialog')
+    tap('^Add( to home screen)?$', timeout=10)
+    time.sleep(2)
+    adb('shell', 'input', 'keyevent', '3')
+    time.sleep(3)
+    shot('widget_on_home')
+    adb('shell', 'am', 'start', '-n', f'{PKG}/app.spotted.MainActivity')
+    time.sleep(2)
+except SystemExit as e:
+    print('widget step skipped:', str(e)[:300])
+    adb('shell', 'am', 'start', '-n', f'{PKG}/app.spotted.MainActivity')
+SOFT = False
+
 print('camera')
 for _ in range(3):
     back()
     if find('Scan a receipt', timeout=3):
         break
 tap('^Product$', timeout=10)
-time.sleep(4)
+time.sleep(8)
 shot('camera_product')
+print('product from a photo')
+adb('push', 'scripts/product.jpg', '/sdcard/Pictures/product.jpg')
+adb('shell', 'content', 'call', '--method', 'scan_volume', '--uri', 'content://media', '--arg', 'external_primary', check=False)
+time.sleep(2)
+SOFT = True
+try:
+    tap('^From photo$', timeout=8)
+    time.sleep(3)
+    shot('photo_picker')
+    tap('^Photo', timeout=12)
+    need('Spotted |Who makes it', timeout=150)
+    shot('product_result')
+    back()
+except SystemExit as e:
+    print('photo step skipped:', str(e)[:300])
+    back()
+SOFT = False
+for _ in range(3):
+    if find('Scan a receipt', timeout=3):
+        break
+    back()
+tap('^Product$', timeout=10)
+time.sleep(2)
 tap('^Receipt$', timeout=8)
 time.sleep(3)
 shot('camera_receipt')

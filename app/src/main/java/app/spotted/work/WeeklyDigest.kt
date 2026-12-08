@@ -36,26 +36,31 @@ class WeeklyDigest(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
     override suspend fun doWork(): Result {
         val app = applicationContext as SpottedApp
         app.repo.refresh()
-        val scans = app.store.loadNow()
-        val market = app.repo.market.value
-        val all = Shadow.build(scans, market)
-        WidgetSnapshot.publish(app, all, app.repo.catalog)
-
-        val weekAgo = LocalDate.now().minusDays(7)
-        val week = Shadow.build(scans.filter { runCatching { !LocalDate.parse(it.day).isBefore(weekAgo) }.getOrDefault(false) }, market)
-        val (title, body) = when {
-            week.spentUsd > 0 -> "This week: ${money(week.spentUsd)} to ${week.positions.count { it.spentUsd > 0 }} companies" to
-                "Owned as their stock instead: ${signedMoney(all.gain)} on ${money(all.spentUsd)} so far. Tap to see who."
-            all.spentUsd > 0 -> "Your shadow portfolio: ${money(all.valueUsd)}" to
-                "${signedMoney(all.gain)} on what you spent. Scan this week's receipts to keep it honest."
-            else -> return Result.success()
-        }
-        notify(app, title, body)
+        compose(app)?.let { (title, body) -> notify(app, title, body) }
         return Result.success()
     }
 
     companion object {
         private const val CHANNEL = "weekly"
+
+        /** Title and text of the digest, or null when there is nothing to say yet. */
+        suspend fun compose(app: SpottedApp): Pair<String, String>? {
+            val scans = app.store.loadNow()
+            val market = app.repo.market.value
+            val all = Shadow.build(scans, market)
+            WidgetSnapshot.publish(app, all, app.repo.catalog)
+            val weekAgo = LocalDate.now().minusDays(7)
+            val week = Shadow.build(scans.filter { runCatching { !LocalDate.parse(it.day).isBefore(weekAgo) }.getOrDefault(false) }, market)
+            val top = all.positions.filter { it.spentUsd > 0 }.maxByOrNull { it.gain }
+            val topName = top?.let { app.repo.catalog.byTicker[it.t]?.short }
+            return when {
+                week.spentUsd > 0 -> "This week: ${money(week.spentUsd)} to ${week.positions.count { it.spentUsd > 0 }} companies" to
+                    "As their stock instead: ${signedMoney(all.gain)} on ${money(all.spentUsd)} so far." + (topName?.let { " Best: $it." } ?: "")
+                all.spentUsd > 0 -> "If you'd owned what you bought: ${money(all.valueUsd)}" to
+                    "${signedMoney(all.gain)} on ${money(all.spentUsd)} spent." + (topName?.let { " $it did best." } ?: "") + " Scan this week's receipts to keep it honest."
+                else -> null
+            }
+        }
 
         fun schedule(context: Context) {
             val now = LocalDateTime.now()

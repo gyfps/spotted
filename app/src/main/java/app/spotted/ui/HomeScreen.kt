@@ -115,6 +115,13 @@ fun HomeScreen(vm: AppViewModel, activity: ComponentActivity) {
                         style = Type.Small, color = Ink.Faded,
                     )
                     if (market.updated.isNotBlank()) Text("Market data from ${market.updated.take(10)}", style = Type.Small, color = Ink.Faded)
+                    if (scans.isNotEmpty()) {
+                        Spacer(Modifier.height(14.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Chip("Preview the Sunday digest", false, { vm.previewDigest() })
+                            Chip("Add widget", false, { vm.pinWidget() })
+                        }
+                    }
                 }
             }
         }
