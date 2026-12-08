@@ -138,6 +138,17 @@ fun CompanyScreen(vm: AppViewModel, t: String, activity: ComponentActivity) {
                     Delta(q?.ch30, style = Type.BodyStrong)
                 }
             }
+            if (q != null && (q.dex != null || q.prem != null)) {
+                Spacer(Modifier.height(12.dp))
+                Row(Modifier.fillMaxWidth()) {
+                    Stat("Trades most on", q.dex?.let { prettyDex(it) } ?: "–", Modifier.weight(1f))
+                    Column(Modifier.weight(1f)) {
+                        Text("A \$10 buy vs CoinGecko", style = Type.Small, color = Ink.Faded)
+                        val pr = q.prem
+                        Text(if (pr == null) "–" else (if (pr >= 0) "+" else "") + String.format(java.util.Locale.US, "%.2f%%", pr), style = Type.BodyStrong, color = if ((pr ?: 0.0) > 1.5) Ink.Down else Ink.Ink)
+                    }
+                }
+            }
             Spacer(Modifier.height(16.dp))
             CoinGeckoCredit(prefix = "Price, history, market cap and Solana liquidity (GeckoTerminal): data provided by ")
         }
@@ -273,4 +284,15 @@ private fun BuySheet(vm: AppViewModel, c: Company, activity: ComponentActivity, 
             )
         }
     }
+}
+
+
+private fun prettyDex(id: String): String = when {
+    id.startsWith("orca") -> "Orca"
+    id.startsWith("raydium") -> "Raydium"
+    id.startsWith("meteora") -> "Meteora"
+    id.startsWith("pumpswap") -> "PumpSwap"
+    id.startsWith("lifinity") -> "Lifinity"
+    id.startsWith("phoenix") -> "Phoenix"
+    else -> id.replace('-', ' ').replaceFirstChar { it.uppercase() }
 }

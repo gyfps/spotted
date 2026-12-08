@@ -17,6 +17,11 @@ data class Quote(
     val h: List<Double?> = emptyList(),
     /** CoinGecko's aggregated price, kept when [p] is replaced by a live pool price. */
     val pc: Double? = null,
+    /** Top Solana pool (GeckoTerminal) and its DEX. */
+    val pool: String? = null,
+    val dex: String? = null,
+    /** What a $10 Jupiter buy paid per token over CoinGecko's price, in %, at the last data build. */
+    val prem: Double? = null,
 ) {
     val coingecko: Double? get() = pc ?: p
 }
@@ -31,6 +36,8 @@ data class Market(
     val fx: Map<String, Double> = emptyMap(),
     /** SKR price in USD. */
     val skr: Double? = null,
+    /** Fair-price survey across all companies: how many, how many over 1.5%, median premium. */
+    val fair: Fair? = null,
 ) {
     private val startDay: LocalDate by lazy { LocalDate.parse(start) }
 
@@ -53,6 +60,9 @@ data class Market(
         else -> amount
     }
 }
+
+@Serializable
+data class Fair(val n: Int = 0, val over15: Int = 0, val median: Double? = null)
 
 /** A saved scan: a receipt, or a product spotted with the camera. */
 @Serializable

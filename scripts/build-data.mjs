@@ -68,10 +68,15 @@ console.log('onchain liquidity…');
 const onchain = {};
 for (let i = 0; i < companies.length; i += 30) {
   const chunk = companies.slice(i, i + 30);
-  const j = await get(`${GT}/networks/solana/tokens/multi/${chunk.map((c) => c.mint).join(',')}`);
+  const j = await get(`${GT}/networks/solana/tokens/multi/${chunk.map((c) => c.mint).join(',')}?include=top_pools`);
+  const pools = Object.fromEntries((j.included || []).filter((x) => x.type === 'pool').map((x) => [x.id, x]));
   for (const t of j.data || []) {
     const a = t.attributes;
-    onchain[a.address] = { liq: Number(a.total_reserve_in_usd) || 0, vol: Number(a.volume_usd?.h24) || 0, px: Number(a.price_usd) || null };
+    const top = pools[t.relationships?.top_pools?.data?.[0]?.id];
+    onchain[a.address] = {
+      liq: Number(a.total_reserve_in_usd) || 0, vol: Number(a.volume_usd?.h24) || 0, px: Number(a.price_usd) || null,
+      pool: top?.attributes?.address || null, dex: top?.relationships?.dex?.data?.id || null,
+    };
   }
   await sleep(2500);
 }
@@ -106,6 +111,8 @@ for (const c of companies) {
     mc: Math.round(m.market_cap || 0),
     v: Math.round(m.total_volume || 0),
     liq: Math.round(oc.liq || 0),
+    pool: oc.pool || undefined,
+    dex: oc.dex || undefined,
     h,
   };
   process.stdout.write('.');
@@ -120,6 +127,23 @@ try {
   await sleep(PACE);
   market.skr = round((await get(`${CG}/simple/price?ids=seeker&vs_currencies=usd`)).seeker?.usd, 4);
 } catch (e) { console.warn('! fx/skr', e.message); }
+
+// The fair-price check, measured for every company: what a $10 USDC buy through Jupiter pays per token,
+// against CoinGecko's price at the same moment.
+console.log('fair price…');
+const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+for (const c of companies) {
+  try {
+    const q = await get(`https://lite-api.jup.ag/swap/v1/quote?inputMint=${USDC}&outputMint=${c.mint}&amount=10000000&slippageBps=100&restrictIntermediateTokens=true`, { tries: 2 });
+    const got = Number(q.outAmount) / 1e8;
+    const ref = market.c[c.t]?.p;
+    if (got > 0 && ref) market.c[c.t].prem = round((10 / got / ref - 1) * 100, 3);
+  } catch (e) { console.warn(`! quote ${c.t}: ${e.message}`); }
+  await sleep(1100);
+}
+const prem = Object.values(market.c).map((q) => q.prem).filter((x) => x != null);
+market.fair = { n: prem.length, over15: prem.filter((x) => x > 1.5).length, median: round(prem.sort((a, b) => a - b)[Math.floor(prem.length / 2)], 3) };
+console.log('fair price', market.fair);
 
 const assets = 'app/src/main/assets';
 await mkdir(assets, { recursive: true });
