@@ -286,6 +286,37 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         mgr.requestPinAppWidget(android.content.ComponentName(ctx, app.spotted.widget.SpottedWidgetReceiver::class.java), null, null)
     }
 
+    /** A monthly subscription, paid on this day of the month for the last [months] months. */
+    fun addSubscription(name: String, t: String, monthly: Double, months: Int) = viewModelScope.launch {
+        val start = LocalDate.now().minusMonths((months - 1).coerceAtLeast(0).toLong())
+        store.add(
+            Scan(
+                id = UUID.randomUUID().toString(), at = System.currentTimeMillis(), day = start.toString(),
+                kind = "subscription", title = name, total = monthly,
+                hits = listOf(Hit(t, listOf(name), monthly, "subscription")),
+            )
+        )
+        toast("Added $name")
+    }
+
+    /** The user corrects which company a receipt line belongs to (null: none). */
+    fun fixLine(scanId: String, index: Int, t: String?) = viewModelScope.launch {
+        val scan = store.scans.value.firstOrNull { it.id == scanId } ?: return@launch
+        val firstPriced = scan.rows.indexOfFirst { it.amount != null }.let { if (it < 0) scan.rows.size else it }
+        val rows = scan.rows.mapIndexed { i, r ->
+            when {
+                i != index -> if (i < firstPriced && t != null && index < firstPriced && r.role == "store") r.copy(t = null, role = null) else r
+                t == null -> r.copy(t = null, role = null)
+                i < firstPriced && r.amount == null -> r.copy(t = t, role = "store")
+                catalog.byTicker[t]?.kind == "card" -> r.copy(t = t, role = "card")
+                else -> r.copy(t = t, role = "item")
+            }
+        }
+        val (hits, unmatched) = ReceiptParser.hitsFrom(rows, scan.total)
+        val title = rows.firstOrNull { it.role == "store" }?.t?.let { catalog.byTicker[it]?.short } ?: "Receipt"
+        store.add(scan.copy(rows = rows, hits = hits, unmatched = unmatched, title = title))
+    }
+
     fun deleteScan(id: String) = viewModelScope.launch { store.delete(id); back() }
     fun clearSamples() = viewModelScope.launch { store.clearSamples() }
 

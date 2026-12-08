@@ -102,6 +102,24 @@ data class ShadowPortfolio(
  * stock at the close of the day it was spent, marked to today's price.
  */
 object Shadow {
+    /** Monthly payment days from [start] (inclusive) to [today]. */
+    fun paymentDays(start: LocalDate, today: LocalDate): List<LocalDate> {
+        val out = mutableListOf<LocalDate>()
+        var k = 0L
+        while (true) {
+            val d = start.plusMonths(k)
+            if (d.isAfter(today) || k > 120) break
+            out += d; k++
+        }
+        return out
+    }
+
+    /** What a subscription has cost so far. */
+    fun subscriptionPaid(s: Scan, today: LocalDate = LocalDate.now()): Double {
+        val start = runCatching { LocalDate.parse(s.day) }.getOrDefault(today)
+        return paymentDays(start, today).size * s.hits.sumOf { it.amount }
+    }
+
     fun build(scans: List<Scan>, market: Market, today: LocalDate = LocalDate.now()): ShadowPortfolio {
         class Acc(val t: String) {
             var spent = 0.0; var shares = 0.0; var receipts = 0; var sightings = 0
@@ -112,8 +130,10 @@ object Shadow {
         val lots = mutableListOf<Lot>()
 
         for (s in scans) {
-            val day = runCatching { LocalDate.parse(s.day) }.getOrDefault(today)
-            for (h in s.hits) {
+            val first = runCatching { LocalDate.parse(s.day) }.getOrDefault(today)
+            // A subscription is a payment on the same day every month, from its start until today.
+            val days = if (s.kind == "subscription") paymentDays(first, today) else listOf(first)
+            for (day in days) for (h in s.hits) {
                 if (market.c[h.t] == null && market.price(h.t) == null) continue
                 val a = acc.getOrPut(h.t) { Acc(h.t) }
                 a.labels += h.labels

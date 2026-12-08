@@ -90,6 +90,11 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
             else { prev.first += row.label; items[m.company.t] = prev.first to prev.second + amt }
         }
 
+        // A store named outside the header (a footer, "thank you for shopping at…") still owns its row.
+        if (merchantT != null && out.none { it.role == "store" }) {
+            val i = out.indexOfFirst { it.amount == null && catalog.match(it.text, allowWeak = false).any { m -> m.company.t == merchantT } }
+            if (i >= 0) out[i] = out[i].copy(t = merchantT, role = "store")
+        }
         val itemSum = items.values.sumOf { it.second }
         val spend = total ?: rows.subList(0, itemEnd).filter { it.amount != null && it.amount > 0 && !isMeta(it.label) }.sumOf { it.amount!! }
         val hits = mutableListOf<Hit>()
@@ -197,4 +202,32 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
         ?.takeIf { !it.isAfter(today) && it.isAfter(today.minusYears(3)) }
 
     private fun round2(x: Double) = Math.round(x * 100) / 100.0
+
+    companion object {
+        /**
+         * Who got the money, from rows already tagged with companies: used after the user fixes a line.
+         * Same rule as [parse]: named brands get their lines, the store gets what is left, card networks a mention.
+         */
+        fun hitsFrom(rows: List<Row>, total: Double?): Pair<List<Hit>, Double> {
+            val storeT = rows.firstOrNull { it.role == "store" && it.t != null }?.t
+            val items = LinkedHashMap<String, Pair<MutableList<String>, Double>>()
+            for (r in rows) {
+                val t = r.t ?: continue
+                val a = r.amount ?: continue
+                if (r.role != "item" || a <= 0 || t == storeT) continue
+                val prev = items[t]
+                if (prev == null) items[t] = mutableListOf(r.label) to a
+                else { prev.first += r.label; items[t] = prev.first to prev.second + a }
+            }
+            val itemSum = items.values.sumOf { it.second }
+            val spend = total ?: rows.filter { it.role != "card" }.mapNotNull { it.amount }.filter { it > 0 }.sum()
+            val hits = mutableListOf<Hit>()
+            var unmatched = max(0.0, spend - itemSum)
+            if (storeT != null) { hits += Hit(storeT, emptyList(), Math.round(unmatched * 100) / 100.0, "store"); unmatched = 0.0 }
+            items.forEach { (t, v) -> hits += Hit(t, v.first.distinct(), Math.round(v.second * 100) / 100.0, "item") }
+            rows.filter { it.role == "card" && it.t != null }.map { it.t!! }.distinct()
+                .filter { c -> hits.none { it.t == c } }.forEach { hits += Hit(it, listOf("Card payment"), 0.0, "card") }
+            return hits to Math.round(unmatched * 100) / 100.0
+        }
+    }
 }

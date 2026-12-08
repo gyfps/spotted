@@ -26,6 +26,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,6 +58,9 @@ fun HomeScreen(vm: AppViewModel, activity: ComponentActivity) {
     val market by vm.market.collectAsState()
     val holdings = remember(wallet) { vm.holdings(wallet) }
     val samplesUsed = scans.count { it.sample }
+    val subs = scans.filter { it.kind == "subscription" }
+    val receipts = scans.filter { it.kind != "subscription" }
+    var addingSub by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -96,9 +101,19 @@ fun HomeScreen(vm: AppViewModel, activity: ComponentActivity) {
                 items(p.positions, key = { "p" + it.t }) { pos -> PositionRow(vm, pos) }
             }
 
-            if (scans.isNotEmpty()) {
+            item {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                    SectionTitle("Subscriptions")
+                    Spacer1()
+                    Chip("+ Add", false, { addingSub = true }, Modifier.padding(bottom = 6.dp))
+                }
+                if (subs.isEmpty()) Text("Netflix, Prime, iCloud, Game Pass… paid every month to companies you could own.", style = Type.Small, color = Ink.Faded)
+            }
+            items(subs, key = { "u" + it.id }) { s -> SubscriptionRow(vm, s, market) }
+
+            if (receipts.isNotEmpty()) {
                 item { SectionTitle("Scans") }
-                items(scans, key = { "s" + it.id }) { s -> ScanRow(s) { vm.go(Screen.Result(s.id)) } }
+                items(receipts, key = { "s" + it.id }) { s -> ScanRow(s) { vm.go(Screen.Result(s.id)) } }
                 if (samplesUsed > 0) item {
                     Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Chip("Try another sample", false, { vm.trySample(SAMPLES[samplesUsed % SAMPLES.size]) })
@@ -128,6 +143,8 @@ fun HomeScreen(vm: AppViewModel, activity: ComponentActivity) {
         }
 
         // Bottom action, over a fade so the list scrolls under it. The empty state has its own buttons.
+        if (addingSub) AddSubscriptionSheet(vm) { addingSub = false }
+
         if (scans.isNotEmpty()) Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Ink.Paper, Ink.Paper)))

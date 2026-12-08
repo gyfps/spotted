@@ -25,6 +25,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,7 +60,9 @@ fun ResultScreen(vm: AppViewModel, id: String) {
             Text("Delete", style = Type.Small, color = Ink.Faded, modifier = Modifier.clickable(role = Role.Button) { vm.deleteScan(scan.id) }.padding(8.dp))
         }
 
-        if (scan.kind == "receipt") {
+        if (scan.kind == "subscription") {
+            SubscriptionSummary(vm, scan, market)
+        } else if (scan.kind == "receipt") {
             val matched = paid.sumOf { it.amount }
             val n = scan.hits.size
             Text(
@@ -113,7 +117,10 @@ fun ResultScreen(vm: AppViewModel, id: String) {
 
         if (scan.rows.isNotEmpty() && scan.kind == "receipt") {
             Spacer(Modifier.height(22.dp))
-            Slip(scan.rows, vm, scan.id)
+            var fixing by remember { mutableStateOf<Int?>(null) }
+            Slip(scan.rows, vm, scan.id) { fixing = it }
+            Text("Wrong company on a line? Tap it to fix it.", style = Type.Small, color = Ink.Faded, modifier = Modifier.padding(top = 8.dp))
+            fixing?.let { i -> FixLineSheet(vm, scan, i) { fixing = null } }
         }
         if (scan.hits.isNotEmpty() && scan.kind == "receipt") {
             SectionTitle(if (paid.isNotEmpty()) "Who got your money" else "Who makes it")
@@ -154,7 +161,7 @@ private fun HitRow(vm: AppViewModel, h: Hit, cur: String) {
 
 /** The receipt as we read it, with what we spotted marked. */
 @Composable
-private fun Slip(rows: List<app.spotted.core.Row>, vm: AppViewModel, key: String) {
+private fun Slip(rows: List<app.spotted.core.Row>, vm: AppViewModel, key: String, onFix: (Int) -> Unit) {
     val firstPriced = rows.indexOfFirst { it.amount != null }.let { if (it < 0) rows.size else it }
     // The one moment of motion: the highlighter runs down the receipt, line by line.
     val marked = rows.mapIndexedNotNull { i, r -> if (r.t != null && r.role != "card") i else null }
@@ -175,12 +182,12 @@ private fun Slip(rows: List<app.spotted.core.Row>, vm: AppViewModel, key: String
             if (i < firstPriced && r.amount == null) {
                 // The store's name as we know it, even if the printer smudged it.
                 val name = if (r.role == "store" && i < 3) vm.catalog.byTicker[r.t]?.short?.uppercase() ?: r.text else r.text
-                Box(Modifier.fillMaxWidth().padding(vertical = 1.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().clickable(role = Role.Button) { onFix(i) }.padding(vertical = 1.dp), contentAlignment = Alignment.Center) {
                     Text(name, style = if (sym != null) Type.PrintStrong else Type.Print, textAlign = TextAlign.Center, modifier = Modifier.marker(on = sym != null, progress = progress(i)))
                 }
                 return@forEachIndexed
             }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onFix(i) }, verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         r.label.ifBlank { r.text }, style = Type.Print, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -194,5 +201,55 @@ private fun Slip(rows: List<app.spotted.core.Row>, vm: AppViewModel, key: String
         }
         Spacer(Modifier.height(10.dp))
         Text("Read on this phone with ML Kit", style = Type.Print.copy(fontSize = 10.sp), color = Ink.Faded, modifier = Modifier.align(Alignment.CenterHorizontally))
+    }
+}
+
+
+/** Reassign one receipt line to another company, or to none. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun FixLineSheet(vm: AppViewModel, scan: app.spotted.core.Scan, index: Int, onClose: () -> Unit) {
+    val row = scan.rows.getOrNull(index) ?: return
+    var q by remember { mutableStateOf("") }
+    val suggested = remember(row) { vm.catalog.match(row.text, allowWeak = true).map { it.company } }
+    val all = vm.catalog.companies.filter { c ->
+        q.isBlank() || listOf(c.short, c.name, c.sym).any { it.contains(q, ignoreCase = true) } ||
+            c.terms.any { it.trimStart('~', '^').contains(q, ignoreCase = true) }
+    }
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = onClose,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = Ink.Paper,
+    ) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 20.dp)) {
+            Text("Who got this line?", style = Type.Title)
+            Spacer(Modifier.height(6.dp))
+            Text(row.text, style = Type.Print, modifier = Modifier.marker(on = row.t != null))
+            Spacer(Modifier.height(16.dp))
+            InkButton("No listed company", { vm.fixLine(scan.id, index, null); onClose() }, Modifier.fillMaxWidth(), light = true)
+            if (suggested.isNotEmpty()) {
+                Spacer(Modifier.height(14.dp))
+                Text("Spotted in this line", style = Type.Small, color = Ink.Faded)
+                Spacer(Modifier.height(6.dp))
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (c in suggested) Chip(c.short, row.t == c.t, { vm.fixLine(scan.id, index, c.t); onClose() })
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(
+                Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).background(Ink.Slip)
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+            ) {
+                if (q.isEmpty()) Text("Search a company or brand", style = Type.Body, color = Ink.Faded)
+                androidx.compose.foundation.text.BasicTextField(q, { q = it.take(30) }, textStyle = Type.Body, singleLine = true, modifier = Modifier.fillMaxWidth())
+            }
+            Spacer(Modifier.height(10.dp))
+            androidx.compose.foundation.layout.FlowRow(
+                Modifier.height(220.dp).verticalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (c in all) Chip(c.short, row.t == c.t, { vm.fixLine(scan.id, index, c.t); onClose() })
+            }
+        }
     }
 }

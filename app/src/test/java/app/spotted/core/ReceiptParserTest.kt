@@ -122,4 +122,26 @@ class ReceiptParserTest {
         assertEquals(10.0, p.spentUsd, 0.001)
         assertEquals(10.0 / 60.5 * 80.0, p.valueUsd, 0.001)
     }
+
+    @Test fun `a subscription buys every month`() {
+        val m = Market(start = "2026-01-01", c = mapOf("NFLX" to Quote(p = 100.0, h = List(365) { 80.0 })))
+        val s = Scan("n", 0, "2026-06-15", "subscription", "Netflix", hits = listOf(Hit("NFLX", listOf("Netflix"), 20.0, "subscription")))
+        val p = Shadow.build(listOf(s), m, LocalDate.of(2026, 12, 8))
+        // Jun 15 … Nov 15: six payments of $20 at $80, worth $100 each share now.
+        assertEquals(120.0, p.spentUsd, 0.001)
+        assertEquals(150.0, p.valueUsd, 0.001)
+        assertEquals(6, p.positions.single().receipts)
+    }
+
+    @Test fun `fixing a line moves its money`() {
+        val r = parser.parse(walmart)
+        // The user reassigns the bananas line to PepsiCo.
+        val rows = r.rows.map { if (it.label.startsWith("BANANAS")) it.copy(t = "PEP", role = "item") else it }
+        val (hits, unmatched) = ReceiptParser.hitsFrom(rows, r.total)
+        val byT = hits.associateBy { it.t }
+        assertEquals(5.76 + 1.14, byT["PEP"]!!.amount, 0.001)
+        assertEquals(51.75 - 7.98 - 6.90 - 26.94, byT["WMT"]!!.amount, 0.01)
+        assertEquals(0.0, unmatched, 0.001)
+        assertEquals(51.75, hits.sumOf { it.amount }, 0.01)
+    }
 }
