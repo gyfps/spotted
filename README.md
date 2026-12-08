@@ -39,12 +39,14 @@ Spending is gone the moment you pay. The same money as stock would have been $27
 
 ## What it does
 
-1. **Scan a receipt.** Point the camera at a receipt, share a screenshot of an e-mailed one, or tap *Try a sample receipt*. Text recognition runs on the phone; the picture never leaves it.
+1. **Scan a receipt.** Point the camera at a paper receipt, pick a screenshot of an e-mailed or delivery-app one (Uber Eats, Amazon…) from Photos or share it to Spotted, or tap *Try a sample receipt*. Text recognition runs on the phone; the picture never leaves it.
 2. **See who got your money.** Spotted reprints the receipt with a highlighter over every line it recognised and splits the total between the listed companies behind it: the store (Walmart, McDonald's, Home Depot…), the brands on the item lines (Coke Zero → Coca-Cola, Doritos → PepsiCo, Tide → P&G, Ozempic → Novo Nordisk…), and the card network that took a fee.
 3. **Watch your shadow portfolio.** Every dollar is bought, on paper, as that company's stock at the close of the day you spent it, and marked to today's price: *"If you'd owned what you bought: $212.70, +10.6% on $192.31 spent."*
 4. **Own a slice for real.** Each company is a tokenized stock on Solana (xStocks). One tap gets a Jupiter quote in USDC or SKR, your Seeker wallet signs it over Mobile Wallet Adapter, and the slice lands in your wallet. *"What you spent"* is one of the amounts: buy back what you just paid them. Before you sign, a **fair-price check** compares what the route charges per token with CoinGecko's price and warns when it is more than 5% above.
-5. **Spot products, too.** Point at a barcode or a brand on a label: *"Doritos is made by PepsiCo."*
-6. **Keep it on your home screen.** A widget with your shadow portfolio, and a Sunday digest: *"This week: $84 to 6 companies. As their stock instead: +$1.20."*
+5. **Fix what it got wrong.** Tap any line of the reprinted receipt to give it to another company, or to none; the split is recomputed on the spot.
+6. **Subscriptions count too.** Add Netflix, Prime, iCloud, Game Pass, Claude Pro… and the shadow portfolio buys their stock on each monthly payment day: *"Netflix has cost you $215.88 in 12 months. As NFLX, bought each payment day: $163.72 (−24.2%)."*
+7. **Spot products, too.** Point at a barcode or a brand on a label: *"Doritos is made by PepsiCo."*
+8. **Keep it on your home screen.** A widget with your shadow portfolio, and a Sunday digest: *"This week: $84 to 6 companies. As their stock instead: +$1.20."*
 
 ## How Solana Mobile is used
 
