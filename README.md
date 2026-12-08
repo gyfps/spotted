@@ -91,11 +91,15 @@ Code map: [`core/`](app/src/main/java/app/spotted/core) (catalog, receipt parser
 
 ## Demo
 
-**[Watch the 2-minute demo (docs/demo.mp4)](docs/demo.mp4)**: four receipts scanned, the shadow portfolio, a company, a quote in USDC and SKR, signing over Mobile Wallet Adapter, a product, the digest and the widget. Recorded on an Android emulator by [`scripts/demo.py`](scripts/demo.py) in CI, with Solana Mobile's FakeWallet standing in for a funded Seeker wallet.
+**[Watch the 2½-minute demo (docs/demo.mp4)](docs/demo.mp4)**: receipts scanned and a line fixed, an e-mailed Uber Eats receipt, a Netflix subscription, the shadow portfolio, a company, a quote in USDC and SKR with the fair-price check, signing over Mobile Wallet Adapter, a product, the digest and the widget. Recorded on an Android emulator by [`scripts/demo.py`](scripts/demo.py) in CI, with Solana Mobile's FakeWallet standing in for a funded Seeker wallet.
 
-| Receipt | Shadow portfolio | Company | Own a slice | Product | Digest | Widget |
-|---|---|---|---|---|---|---|
-| ![](docs/result.png) | ![](docs/home.png) | ![](docs/company.png) | ![](docs/buy.png) | ![](docs/product.png) | ![](docs/digest.png) | ![](docs/widget.png) |
+| Receipt | Fix a line | E-mailed receipt | Subscription | Shadow portfolio |
+|---|---|---|---|---|
+| ![](docs/result.png) | ![](docs/fix.png) | ![](docs/ubereats.png) | ![](docs/subscription.png) | ![](docs/home.png) |
+
+| Company | Own a slice | Product | Digest | Widget |
+|---|---|---|---|---|
+| ![](docs/company.png) | ![](docs/buy.png) | ![](docs/product.png) | ![](docs/digest.png) | ![](docs/widget.png) |
 
 ## Install
 
