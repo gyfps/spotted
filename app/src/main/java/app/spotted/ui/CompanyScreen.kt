@@ -159,7 +159,15 @@ fun CompanyScreen(vm: AppViewModel, t: String, activity: ComponentActivity) {
                 .navigationBarsPadding().padding(horizontal = 20.dp, vertical = 14.dp),
         ) {
             val suggested = (pos?.spentUsd?.takeIf { it >= 1 } ?: 5.0).coerceAtMost(50.0)
-            InkButton("Own a slice of ${c.short}", { vm.openBuy(t, suggested) }, Modifier.fillMaxWidth())
+            val tradable = (q?.liq ?: 0L) > 0L || q?.prem != null
+            if (tradable) InkButton("Own a slice of ${c.short}", { vm.openBuy(t, suggested) }, Modifier.fillMaxWidth())
+            else Column {
+                Text("Not in a Solana pool yet", style = Type.BodyStrong)
+                Text(
+                    "${c.sym} is minted and redeemed through ${c.iss}, so no DEX route exists today. Spotted still tracks what you pay ${c.short}.",
+                    style = Type.Small, color = Ink.Faded,
+                )
+            }
         }
     }
 

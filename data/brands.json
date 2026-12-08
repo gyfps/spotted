@@ -1057,9 +1057,9 @@
    "name": "Costco Wholesale",
    "short": "Costco",
    "cg": [
+    "costco-wholesale-backpack-securities",
     "costco-ondo-tokenized-stock",
-    "costco-ondo-tokenized",
-    "costco-wholesale-backpack-securities"
+    "costco-ondo-tokenized"
    ],
    "color": "#E31837",
    "kind": "store",
@@ -1093,9 +1093,9 @@
    "name": "Nike",
    "short": "Nike",
    "cg": [
+    "nike-backpack-securities",
     "nike-ondo-tokenized-stock",
-    "nike-ondo-tokenized",
-    "nike-backpack-securities"
+    "nike-ondo-tokenized"
    ],
    "color": "#111111",
    "kind": "store",
@@ -1232,9 +1232,9 @@
    "name": "Alibaba Group",
    "short": "Alibaba",
    "cg": [
+    "alibaba-group-holding-backpack-securities",
     "alibaba-ondo-tokenized-stock",
-    "alibaba-ondo-tokenized",
-    "alibaba-group-holding-backpack-securities"
+    "alibaba-ondo-tokenized"
    ],
    "color": "#FF6A00",
    "kind": "store",
@@ -1356,9 +1356,9 @@
    "name": "Shopify",
    "short": "Shopify",
    "cg": [
+    "shopify-backpack-securities",
     "shopify-ondo-tokenized-stock",
-    "shopify-ondo-tokenized",
-    "shopify-backpack-securities"
+    "shopify-ondo-tokenized"
    ],
    "color": "#95BF47",
    "kind": "service",
