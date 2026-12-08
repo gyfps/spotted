@@ -23,7 +23,7 @@ try {
 const KEY = process.env.COINGECKO_API_KEY || '';
 const CG = KEY ? 'https://pro-api.coingecko.com/api/v3' : 'https://api.coingecko.com/api/v3';
 const GT = 'https://api.geckoterminal.com/api/v2';
-const PACE = KEY ? 300 : 4500;
+const PACE = KEY ? 300 : 6500;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function get(url, { tries = 6, headers = {} } = {}) {

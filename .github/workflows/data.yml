@@ -38,4 +38,4 @@ jobs:
           git add data/market.json app/src/main/assets/market.json app/src/main/assets/companies.json
           git diff --cached --quiet && exit 0
           git commit -m "Market data $(date -u +%F)"
-          git pull --rebase origin main && git push
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 5; done

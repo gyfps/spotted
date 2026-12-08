@@ -144,8 +144,9 @@ fun CompanyScreen(vm: AppViewModel, t: String, activity: ComponentActivity) {
                     Stat("Trades most on", q.dex?.let { prettyDex(it) } ?: "–", Modifier.weight(1f))
                     Column(Modifier.weight(1f)) {
                         Text("A \$10 buy vs CoinGecko", style = Type.Small, color = Ink.Faded)
+                        market.fair?.median?.let { med -> Text("all xStocks: ${String.format(java.util.Locale.US, "%+.1f%%", med)} median", style = Type.Small.copy(fontSize = 11.sp), color = Ink.Faded) }
                         val pr = q.prem
-                        Text(if (pr == null) "–" else (if (pr >= 0) "+" else "") + String.format(java.util.Locale.US, "%.2f%%", pr), style = Type.BodyStrong, color = if ((pr ?: 0.0) > 1.5) Ink.Down else Ink.Ink)
+                        Text(if (pr == null) "–" else (if (pr >= 0) "+" else "") + String.format(java.util.Locale.US, "%.2f%%", pr), style = Type.BodyStrong, color = if ((pr ?: 0.0) > 5) Ink.Down else Ink.Ink)
                     }
                 }
             }
@@ -253,11 +254,12 @@ private fun BuySheet(vm: AppViewModel, c: Company, activity: ComponentActivity, 
                             Row {
                                 Text("VS COINGECKO", style = Type.PrintStrong); Spacer1()
                                 Text((if (prem >= 0) "+" else "") + String.format(java.util.Locale.US, "%.2f%%", prem), style = Type.PrintStrong,
-                                    color = if (prem > 1.5) Ink.Down else Ink.Up)
+                                    color = when { prem > 5 -> Ink.Down; prem > 1.5 -> Ink.Ink; else -> Ink.Up })
                             }
                             Text(
                                 when {
-                                    prem > 1.5 -> "This route charges ${String.format(java.util.Locale.US, "%.1f", prem)}% more per ${c.sym} than CoinGecko's price. Try a smaller amount or later."
+                                    prem > 5 -> "This route charges ${String.format(java.util.Locale.US, "%.1f", prem)}% more per ${c.sym} than CoinGecko's price. Try a smaller amount or later."
+                                    prem > 1.5 -> "${String.format(java.util.Locale.US, "%.1f", prem)}% over CoinGecko's ${price(ref)}: about what xStock pools on Solana charge today"
                                     prem <= 0 -> "Fair price: at or below CoinGecko's ${price(ref)}."
                                     else -> "Fair price: within ${String.format(java.util.Locale.US, "%.1f", prem.coerceAtLeast(0.1))}% of CoinGecko's ${price(ref)}."
                                 },
