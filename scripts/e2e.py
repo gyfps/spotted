@@ -43,7 +43,21 @@ def find(pattern, timeout=20, exact=False):
     end = time.time() + timeout
     rx = re.compile(pattern, re.I)
     while time.time() < end:
-        for n in nodes():
+        ns = nodes()
+        # The emulator's own launcher sometimes stalls on CI; wave its dialog away.
+        anr = [n for n in ns if "isn't responding" in label(n)]
+        if anr:
+            for n in ns:
+                if label(n).strip() in ('Wait', 'Wait Wait'):
+                    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds', ''))
+                    if m:
+                        x1, y1, x2, y2 = map(int, m.groups())
+                        adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+            time.sleep(1.5)
+            adb('shell', 'am', 'start', '-n', f'{PKG}/app.spotted.MainActivity')
+            time.sleep(2)
+            continue
+        for n in ns:
             t = label(n).strip()
             if (t.lower() == pattern.lower()) if exact else rx.search(t):
                 m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds', ''))
