@@ -160,3 +160,18 @@ def install_and_record():
 
 def launch():
     adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/app.spotted.MainActivity')
+
+
+def share_image(local_path, name):
+    """Puts an image in the emulator's gallery and shares it to Spotted, as a user would from Photos or Gmail."""
+    adb('push', local_path, f'/sdcard/Pictures/{name}')
+    adb('shell', 'content', 'call', '--method', 'scan_volume', '--uri', 'content://media', '--arg', 'external_primary', check=False)
+    time.sleep(2)
+    out = subprocess.run(['adb', 'shell', 'content', 'query', '--uri', 'content://media/external/images/media',
+                          '--projection', '_id:_display_name'], capture_output=True, text=True).stdout
+    ids = [re.search(r'_id=(\d+)', l).group(1) for l in out.splitlines() if name in l and re.search(r'_id=(\d+)', l)]
+    if not ids:
+        raise SystemExit(f'{name} not in MediaStore: {out[:300]}')
+    adb('shell', 'am', 'start', '-a', 'android.intent.action.SEND', '-t', 'image/png',
+        '--eu', 'android.intent.extra.STREAM', f'content://media/external/images/media/{ids[-1]}',
+        '--grant-read-uri-permission', '-n', f'{PKG}/app.spotted.MainActivity')

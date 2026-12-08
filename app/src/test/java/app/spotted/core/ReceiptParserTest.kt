@@ -144,4 +144,25 @@ class ReceiptParserTest {
         assertEquals(0.0, unmatched, 0.001)
         assertEquals(51.75, hits.sumOf { it.amount }, 0.01)
     }
+
+    @Test fun `dates written with month names`() {
+        assertEquals(LocalDate.of(2026, 12, 2), parser.findDate("Dec 2, 2026 at 7:41 PM", "$"))
+        assertEquals(LocalDate.of(2026, 11, 14), parser.findDate("14 nov 2026", "€"))
+        assertEquals(LocalDate.of(2026, 8, 3), parser.findDate("3 de agosto de 2026", "€"))
+    }
+
+    @Test fun `a delivery app receipt pays the app, the restaurant and the brands`() {
+        val r = parser.parse(lines(
+            "Uber Eats" to null, "Here's your receipt for McDonald's" to null, "Dec 2, 2026" to null,
+            "1 Big Mac Meal" to "$11.49", "1 McFlurry with OREO" to "$5.29", "1 Coca-Cola (Medium)" to "$2.79",
+            "Subtotal" to "$19.57", "Delivery Fee" to "$2.99", "Service Fee" to "$3.13", "Taxes" to "$1.71", "Tip" to "$4.00",
+            "Total" to "$31.40", "Visa ••••4417" to "$31.40",
+        ))
+        val byT = r.hits.associateBy { it.t }
+        assertEquals("store", byT["UBER"]!!.role)
+        assertEquals(16.78, byT["MCD"]!!.amount, 0.001)
+        assertEquals(2.79, byT["KO"]!!.amount, 0.001)
+        assertEquals(31.40 - 16.78 - 2.79, byT["UBER"]!!.amount, 0.01)
+        assertEquals(LocalDate.of(2026, 12, 2), r.date)
+    }
 }

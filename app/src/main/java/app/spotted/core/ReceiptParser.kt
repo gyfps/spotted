@@ -183,7 +183,16 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
     private val ymd = Regex("""\b(20\d{2})\s?[-/.]\s?(\d{1,2})\s?[-/.]\s?(\d{1,2})\b""")
     private val dmy = Regex("""\b(\d{1,2})\s?[-/.]\s?(\d{1,2})\s?[-/.]\s?(\d{4}|\d{2})\b""")
 
+    private val months = mapOf(
+        "JAN" to 1, "ENE" to 1, "FEB" to 2, "MAR" to 3, "APR" to 4, "ABR" to 4, "MAY" to 5, "JUN" to 6, "JUL" to 7,
+        "AUG" to 8, "AGO" to 8, "SEP" to 9, "OCT" to 10, "NOV" to 11, "DEC" to 12, "DIC" to 12,
+    )
+    private val monthDay = Regex("""\b([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(20\d{2})\b""")
+    private val dayMonth = Regex("""\b(\d{1,2})\s+(?:de\s+)?([A-Za-z]{3})[a-z]*\.?\s+(?:de\s+)?(20\d{2})\b""")
+
     fun findDate(text: String, currency: String): LocalDate? {
+        monthDay.find(text)?.let { m -> months[m.groupValues[1].uppercase()]?.let { mo -> date(m.groupValues[3].toInt(), mo, m.groupValues[2].toInt())?.let { return it } } }
+        dayMonth.find(text)?.let { m -> months[m.groupValues[2].uppercase()]?.let { mo -> date(m.groupValues[3].toInt(), mo, m.groupValues[1].toInt())?.let { return it } } }
         ymd.find(text)?.let { m -> date(m.groupValues[1].toInt(), m.groupValues[2].toInt(), m.groupValues[3].toInt())?.let { return it } }
         val m = dmy.find(text) ?: return null
         val a = m.groupValues[1].toInt()
