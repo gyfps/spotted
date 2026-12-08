@@ -60,3 +60,10 @@ receipt('homedepot.png',
     [('HUSKY 25FT TAPE MEASURE', '12.97'), ('EVERBILT WOOD SCREWS', '8.48'), ('DURACELL AA 20PK', '17.98'),
      ('2X4X8 STUD', '4.12'), ('HAMPTON BAY LED BULB', '9.97')],
     [('SUBTOTAL', '53.52'), ('SALES TAX', '5.46'), ('TOTAL', '58.98'), ('MASTERCARD', '58.98')], 4)
+
+receipt('costco.png',
+    ['COSTCO', 'WHOLESALE', 'BURBANK #479', '11/22/2026 11:08'],
+    [('E 1534 KIRKLAND PAPER TOWEL', '22.99'), ('E 9481 TIDE PODS 104CT', '27.99'), ('E 3311 COKE 35PK', '15.99'),
+     ('E 7702 DORITOS VARIETY 30', '17.49'), ('E 1129 KIRKLAND ORGANIC EGGS', '7.79'), ('E 4418 DURACELL AA 40CT', '19.99'),
+     ('E 2290 ROTISSERIE CHICKEN', '4.99')],
+    [('SUBTOTAL', '117.23'), ('TAX', '6.74'), ('TOTAL', '123.97'), ('VISA', '123.97'), ('MEMBER 111 868 5520', None)], 5)
