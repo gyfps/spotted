@@ -31,6 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
@@ -187,7 +189,13 @@ private fun Slip(rows: List<app.spotted.core.Row>, vm: AppViewModel, key: String
                 }
                 return@forEachIndexed
             }
-            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onFix(i) }, verticalAlignment = Alignment.CenterVertically) {
+            val who = r.t?.let { vm.catalog.byTicker[it]?.short }
+            val desc = listOfNotNull(r.label.ifBlank { r.text }, r.amount?.let { String.format(java.util.Locale.US, "%.2f", it) }, who).joinToString(", ")
+            Row(
+                Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = "Change company") { onFix(i) }
+                    .semantics { contentDescription = desc },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         r.label.ifBlank { r.text }, style = Type.Print, maxLines = 1, overflow = TextOverflow.Ellipsis,
