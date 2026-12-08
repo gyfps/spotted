@@ -37,14 +37,14 @@ prices: CoinGecko API, data/market.json updated 2026-12-08
 
 Spending is gone the moment you pay. The same money as stock would have been $281.00 more a year later (and could as easily have been less: PepsiCo fell). Spotted makes that comparison for your own receipts, every day, and lets you close the gap a slice at a time.
 
-**Buying the slice, measured too.** Every data build quotes a $10 USDC buy of each of the 56 xStocks through Jupiter and compares the price per token with CoinGecko's. On 8 Dec 2026 the median route cost **3.6% more than CoinGecko's price**, and 39 of 56 were more than 1.5% over (`fair` in [`data/market.json`](data/market.json), per company as `prem`). That is why the buy sheet shows the premium for your exact amount before you sign, warns above 5%, and flags thin pools.
+**Buying the slice, measured too.** Every data build quotes a $10 USDC buy of each tokenized stock through Jupiter and compares the price per token with CoinGecko's. On 8 Dec 2026 the median route cost **3.6% more than CoinGecko's price**, and 39 of 56 were more than 1.5% over (`fair` in [`data/market.json`](data/market.json), per company as `prem`). That is why the buy sheet shows the premium for your exact amount before you sign, warns above 5%, and flags thin pools.
 
 ## What it does
 
 1. **Scan a receipt.** Point the camera at a paper receipt, pick a screenshot of an e-mailed or delivery-app one (Uber Eats, Amazon…) from Photos or share it to Spotted, or tap *Try a sample receipt*. Text recognition runs on the phone; the picture never leaves it.
 2. **See who got your money.** Spotted reprints the receipt with a highlighter over every line it recognised and splits the total between the listed companies behind it: the store (Walmart, McDonald's, Home Depot…), the brands on the item lines (Coke Zero → Coca-Cola, Doritos → PepsiCo, Tide → P&G, Ozempic → Novo Nordisk…), and the card network that took a fee.
 3. **Watch your shadow portfolio.** Every dollar is bought, on paper, as that company's stock at the close of the day you spent it, and marked to today's price: *"If you'd owned what you bought: $212.70, +10.6% on $192.31 spent."*
-4. **Own a slice for real.** Each company is a tokenized stock on Solana (xStocks). One tap gets a Jupiter quote in USDC or SKR, your Seeker wallet signs it over Mobile Wallet Adapter, and the slice lands in your wallet. *"What you spent"* is one of the amounts: buy back what you just paid them. Before you sign, a **fair-price check** compares what the route charges per token with CoinGecko's price and warns when it is more than 5% above.
+4. **Own a slice for real.** Each company is a tokenized stock on Solana: an xStock (Backed) where there is one, otherwise a Backpack or Ondo Global Markets token. Companies whose token has no Solana pool yet (most Ondo tokens) are tracked but not bought. One tap gets a Jupiter quote in USDC or SKR, your Seeker wallet signs it over Mobile Wallet Adapter, and the slice lands in your wallet. *"What you spent"* is one of the amounts: buy back what you just paid them. Before you sign, a **fair-price check** compares what the route charges per token with CoinGecko's price and warns when it is more than 5% above.
 5. **Fix what it got wrong.** Tap any line of the reprinted receipt to give it to another company, or to none; the split is recomputed on the spot.
 6. **Subscriptions count too.** Add Netflix, Prime, iCloud, Game Pass, Claude Pro… and the shadow portfolio buys their stock on each monthly payment day: *"Netflix has cost you $215.88 in 12 months. As NFLX, bought each payment day: $163.72 (−24.2%)."*
 7. **Spot products, too.** Point at a barcode or a brand on a label: *"Doritos is made by PepsiCo."*
@@ -56,7 +56,7 @@ Spending is gone the moment you pay. The same money as stock would have been $28
 - **Seeker Connect / Mobile Wallet Adapter** ([`AppViewModel.kt`](app/src/main/java/app/spotted/AppViewModel.kt)): connect, restore the session, and `signAndSendTransactions` for the Jupiter swap (falling back to sign-then-send for wallets that only sign). Mainnet. No keys in the app. The identity is verified with [Digital Asset Links](https://gyfps.github.io/.well-known/assetlinks.json).
 - **SKR:** every company can be bought with SKR, quoted by Jupiter and priced with CoinGecko's SKR price.
 - **Seeker Genesis Token:** if the connected wallet holds one (checked onchain: mint authority, metadata pointer and token group, as in Solana Mobile's docs), the app shows a Seeker badge and pays with SKR by default.
-- **Token-2022 balances:** xStocks are Token-2022 mints; the app reads both token programs to show what you really own.
+- **Token-2022 balances:** tokenized stocks are Token-2022 mints (with their own decimals); the app reads both token programs to show what you really own.
 - **Phone-only surfaces:** camera and on-device OCR, the system share sheet ("Scan with Spotted" on any image), a home-screen widget (Glance) and a Sunday notification (WorkManager).
 - **dApp Store ready:** listing, icon, banner and screenshots in [`dapp-store/`](dapp-store), privacy and terms pages on the [site](https://gyfps.github.io/spotted).
 
@@ -64,12 +64,12 @@ Spending is gone the moment you pay. The same money as stock would have been $28
 
 | Data | Endpoint | Where |
 |---|---|---|
-| Prices, 24h/7d/30d change, xStock market cap and volume for 56 companies | `GET /coins/markets?ids=…&price_change_percentage=24h,7d,30d,1y` | daily job → app |
-| Solana mint of each xStock | `GET /coins/list?include_platform=true` | daily job |
+| Prices, 24h/7d/30d change, token market cap and volume for 75 companies (xStocks, Backpack, Ondo) | `GET /coins/markets?ids=…&price_change_percentage=24h,7d,30d,1y` | daily job → app |
+| Solana mint of each tokenized stock | `GET /coins/list?include_platform=true` | daily job |
 | One year of daily closes per company (the shadow portfolio buys at these) | `GET /coins/{id}/market_chart?days=365&interval=daily` | daily job → app |
 | EUR/GBP receipts converted to USD | `GET /exchange_rates` | daily job → app |
 | SKR price, to quote purchases in SKR | `GET /simple/price?ids=seeker` | daily job → app |
-| Liquidity and volume of each xStock on Solana | GeckoTerminal `GET /networks/solana/tokens/multi/{mints}` | daily job → app |
+| Liquidity, volume, top pool and DEX of each token on Solana | GeckoTerminal `GET /networks/solana/tokens/multi/{mints}` | daily job → app |
 | Live prices while the app is open | GeckoTerminal `GET /simple/networks/solana/token_price/{mints}` | app, every 5 minutes |
 
 The daily job ([`scripts/build-data.mjs`](scripts/build-data.mjs), run by [`.github/workflows/data.yml`](.github/workflows/data.yml)) writes [`data/market.json`](data/market.json). The app ships a snapshot of it and downloads the fresh one at launch, so it works offline and **no API key is ever in the APK**. The job uses `COINGECKO_API_KEY` when the repository has one, and the keyless public API otherwise.
@@ -79,10 +79,10 @@ The daily job ([`scripts/build-data.mjs`](scripts/build-data.mjs), run by [`.git
 ```
 receipt photo ──ML Kit OCR (on device)──► lines with boxes
    └─► ReceiptParser: rows, prices, total, date, currency, header/store
-          └─► Catalog: 56 companies × ~500 brand, store and receipt spellings (data/brands.json)
+          └─► Catalog: 75 companies × ~600 brand, store and receipt spellings (data/brands.json)
                  ├─► who got the money (store gets what is left after the named brands)
                  └─► Shadow: buy each amount at the close of that day (CoinGecko history)
-company ──Jupiter quote (USDC or SKR → xStock)──► Seeker Connect (MWA) signs ──► Solana
+company ──Jupiter quote (USDC or SKR → tokenized stock)──► Seeker Connect (MWA) signs ──► Solana
 ```
 
 - **Brand map.** [`data/brands.json`](data/brands.json) maps what people buy to who earns it: products (Sprite, Pampers, Gatorade, Ozempic, Marlboro…), stores and services (Walmart, Sam's Club, McDonald's, Uber Eats, Netflix, Starlink, Claude…) and card networks. Ordinary words that are also brands (*Apple*, *Always*, *Dawn*) only count in a receipt's header or on a product label, so a line of "APPLES GALA" stays fruit.
@@ -127,13 +127,13 @@ node scripts/build-data.mjs     # refresh market data (or use the committed snap
 
 ## Limits, honestly
 
-- xStocks are tokenized shares issued by Backed; they are not offered to US persons. Spotted shows prices and builds swaps; it is not investment advice.
-- The shadow portfolio buys at the daily close of the xStock on CoinGecko, which tracks but is not identical to the listed share.
-- The brand map covers the 56 companies that have an xStock on Solana. Money spent elsewhere is shown as "went to companies without a tokenized stock yet".
+- The tokens are tokenized shares issued by Backed (xStocks), Backpack and Ondo Global Markets; they are not offered to US persons. Spotted shows prices and builds swaps; it is not investment advice.
+- The shadow portfolio buys at the daily close of the token on CoinGecko, which tracks but is not identical to the listed share.
+- The brand map covers the 75 companies that have a tokenized stock on Solana (Costco, Starbucks, Nike, Disney, Chipotle, Temu and Spotify among them). Money spent elsewhere is shown as "went to companies without a tokenized stock yet".
 - OCR on crumpled or faded receipts will miss lines; the reprint shows exactly what was read.
 
 ## Credits
 
-Market data: [CoinGecko API](https://www.coingecko.com/en/api) and [GeckoTerminal](https://www.geckoterminal.com). Swaps: [Jupiter](https://jup.ag). Tokenized stocks: [xStocks](https://xstocks.com). Wallet: [Seeker Connect / Mobile Wallet Adapter](https://docs.solanamobile.com). Barcodes: [Open Food Facts](https://world.openfoodfacts.org) (ODbL). Text and barcode recognition: Google ML Kit. Fonts: Schibsted Grotesk and Martian Mono (SIL OFL). Company names and brands belong to their owners; Spotted is not affiliated with any of them.
+Market data: [CoinGecko API](https://www.coingecko.com/en/api) and [GeckoTerminal](https://www.geckoterminal.com). Swaps: [Jupiter](https://jup.ag). Tokenized stocks: [xStocks](https://xstocks.com), Backpack, Ondo Global Markets. Wallet: [Seeker Connect / Mobile Wallet Adapter](https://docs.solanamobile.com). Barcodes: [Open Food Facts](https://world.openfoodfacts.org) (ODbL). Text and barcode recognition: Google ML Kit. Fonts: Schibsted Grotesk and Martian Mono (SIL OFL). Company names and brands belong to their owners; Spotted is not affiliated with any of them.
 
 MIT licensed.
