@@ -8,7 +8,7 @@
 //          app/src/main/assets/companies.json   (bundled in the APK: brands + mints + logos)
 //          app/src/main/assets/market.json      (bundled snapshot, so the app works offline)
 //
-// COINGECKO_API_KEY (optional) switches to the Pro API. Without it the keyless
+// COINGECKO_API_KEY (optional, Pro or Demo) switches to the keyed API. Without it the keyless
 // public API is used, paced to stay inside its rate limit. No key ever ships in the app.
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -20,16 +20,33 @@ try {
     if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
   }
 } catch {}
-const KEY = process.env.COINGECKO_API_KEY || '';
-const CG = KEY ? 'https://pro-api.coingecko.com/api/v3' : 'https://api.coingecko.com/api/v3';
+const KEY = (process.env.COINGECKO_API_KEY || '').trim();
 const GT = 'https://api.geckoterminal.com/api/v2';
-const PACE = KEY ? 300 : 6500;
+// The key may be a paid (Pro) or a free (Demo) one: ask /ping on each and keep the one that answers.
+async function pickPlan() {
+  const plans = [
+    { name: 'pro', base: 'https://pro-api.coingecko.com/api/v3', header: 'x-cg-pro-api-key', pace: 300 },
+    { name: 'demo', base: 'https://api.coingecko.com/api/v3', header: 'x-cg-demo-api-key', pace: 2200 },
+  ];
+  if (KEY) {
+    for (const p of plans) {
+      const r = await fetch(`${p.base}/ping`, { headers: { [p.header]: KEY } }).catch(() => null);
+      if (r?.ok) return p;
+    }
+    console.warn('COINGECKO_API_KEY was not accepted by the Pro or Demo API; using the keyless API');
+  }
+  return { name: 'keyless', base: 'https://api.coingecko.com/api/v3', header: null, pace: 6500 };
+}
+const PLAN = await pickPlan();
+const CG = PLAN.base;
+const PACE = PLAN.pace;
+console.log(`CoinGecko API: ${PLAN.name}`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function get(url, { tries = 6, headers = {} } = {}) {
   for (let i = 0; i < tries; i++) {
     const res = await fetch(url, {
-      headers: { accept: 'application/json', ...(KEY && url.startsWith(CG) ? { 'x-cg-pro-api-key': KEY } : {}), ...headers },
+      headers: { accept: 'application/json', ...(PLAN.header && url.startsWith(CG) ? { [PLAN.header]: KEY } : {}), ...headers },
     }).catch((e) => ({ ok: false, status: 0, err: e }));
     if (res.ok) return res.json();
     const wait = res.status === 429 ? 30_000 * (i + 1) : 3_000 * (i + 1);
