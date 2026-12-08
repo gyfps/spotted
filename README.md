@@ -8,6 +8,35 @@ An Android app for the Solana Seeker, built for the *Long Tail* hackathon (CoinG
 
 [Download the APK](https://github.com/gyfps/spotted/releases/latest/download/spotted.apk) · [Demo video](#demo) · [How it works](#how-it-works)
 
+## For judges
+
+| | |
+|---|---|
+| Try it in 30 seconds | Install [`spotted.apk`](https://github.com/gyfps/spotted/releases/latest/download/spotted.apk), open it, tap **Try a sample receipt**. Four sample receipts are bundled; they go through the same on-device OCR as a photo. |
+| No phone? | `spotted-emulator.apk` in the same release runs on an x86_64 Android emulator. Install Solana Mobile's [FakeWallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases) to connect and sign without funds. |
+| What is live | CoinGecko market data (daily file + live GeckoTerminal prices), Jupiter quotes and swap transactions on **mainnet**, signing over Mobile Wallet Adapter, Open Food Facts lookups. A real buy spends real USDC or SKR from your wallet. |
+| What is a sample | The four bundled receipts (rendered by [`scripts/make_samples.py`](scripts/make_samples.py)). In the demo video the wallet is FakeWallet, so the swap is signed but not sent. |
+| Evidence | Every push builds the APK, runs the [unit tests](app/src/test/java/app/spotted/core/ReceiptParserTest.kt) and an [end-to-end run on an emulator](scripts/e2e.py) ([CI](https://github.com/gyfps/spotted/actions/workflows/android.yml)); screenshots of each step are pushed to the [`e2e` branch](https://github.com/gyfps/spotted/tree/e2e). |
+| No key in the app | CoinGecko is called by a scheduled GitHub Action that publishes [`data/market.json`](data/market.json); the APK only reads that file and keyless endpoints. |
+
+## The idea, measured
+
+Peter Lynch's advice was to buy what you know. Most people already pay the same few companies every week; they just never own any of them. Take the sample Walmart receipt ($52.07: Walmart $11.39, Coca-Cola $7.98, PepsiCo $5.76, P&G $26.94) and buy it every week for a year, then put the same dollars, on paper, into those four companies' stock at each week's close:
+
+```
+$ python3 scripts/backtest.py
+52 weekly Walmart runs, 2025-12-16 to 2026-12-08
+spent at listed companies: $2,605.13
+the same dollars as their stock today: $2,882.84 (+10.7%)
+  WMT  spent $  489.77  now $  510.77    +4.3%
+  KO   spent $  414.96  now $  483.71   +16.6%
+  PEP  spent $  299.52  now $  279.00    -6.9%
+  PG   spent $1,400.88  now $1,609.36   +14.9%
+prices: CoinGecko API, data/market.json updated 2026-12-08
+```
+
+Spending is gone the moment you pay. The same money as stock would have been $277.71 more a year later (and could as easily have been less: PepsiCo fell). Spotted makes that comparison for your own receipts, every day, and lets you close the gap a slice at a time.
+
 ## What it does
 
 1. **Scan a receipt.** Point the camera at a receipt, share a screenshot of an e-mailed one, or tap *Try a sample receipt*. Text recognition runs on the phone; the picture never leaves it.
