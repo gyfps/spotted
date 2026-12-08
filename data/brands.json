@@ -1,5 +1,5 @@
 {
- "_doc": "Hand-curated map from things you buy (brands, stores, services, payment networks) to the listed company that earns the money, and its tokenized stock on Solana (xStocks, CoinGecko id). kind: product | store | service | card. Terms are matched as whole words on upper-cased OCR text. A leading ~ marks a weak term (an ordinary word too): it only counts on a product label or in a receipt's header, never on an item line.",
+ "_doc": "Hand-curated map from things you buy (brands, stores, services, payment networks) to the listed company that earns the money, and its tokenized stock on Solana (xStocks, CoinGecko id). kind: product | store | service | card. Terms are matched as whole words on upper-cased OCR text. A leading ~ marks a weak term (an ordinary word too): it only counts on a product label or in a receipt's header, never on an item line. A leading ^ marks a spelling that only appears on receipts (abbreviations, URLs): matched, never shown as a brand.",
  "companies": [
   {
    "t": "KO",
@@ -10,19 +10,19 @@
    "kind": "product",
    "terms": [
     "COCA-COLA",
-    "COCA COLA",
-    "COCACOLA",
+    "^COCA COLA",
+    "^COCACOLA",
     "COKE",
     "DIET COKE",
     "COKE ZERO",
-    "CK ZERO",
+    "^CK ZERO",
     "SPRITE",
     "FANTA",
     "DASANI",
     "SMARTWATER",
-    "SMART WATER",
+    "^SMART WATER",
     "VITAMINWATER",
-    "VITAMIN WATER",
+    "^VITAMIN WATER",
     "POWERADE",
     "MINUTE MAID",
     "SIMPLY ORANGE",
@@ -32,12 +32,12 @@
     "COSTA COFFEE",
     "GOLD PEAK",
     "FUZE TEA",
-    "FUZETEA",
+    "^FUZETEA",
     "AQUARIUS",
     "BODYARMOR",
-    "BODY ARMOR",
+    "^BODY ARMOR",
     "CORE POWER",
-    "BARQS",
+    "^BARQS",
     "BARQ'S",
     "MELLO YELLO",
     "FRESCA",
@@ -47,7 +47,7 @@
     "THUMS UP",
     "APPLETISER",
     "GLACEAU",
-    "SEAGRAMS GINGER"
+    "^SEAGRAMS GINGER"
    ]
   },
   {
@@ -59,29 +59,29 @@
    "kind": "product",
    "terms": [
     "PEPSI",
-    "DIET PEPSI",
+    "^DIET PEPSI",
     "PEPSI MAX",
     "MOUNTAIN DEW",
-    "MTN DEW",
+    "^MTN DEW",
     "GATORADE",
     "LAY'S",
-    "LAYS",
+    "^LAYS",
     "DORITOS",
     "CHEETOS",
     "TOSTITOS",
     "RUFFLES",
     "FRITOS",
     "SUNCHIPS",
-    "SUN CHIPS",
+    "^SUN CHIPS",
     "SMARTFOOD",
     "ROLD GOLD",
     "FUNYUNS",
     "MISS VICKIE'S",
-    "MISS VICKIES",
+    "^MISS VICKIES",
     "~WALKERS",
     "QUAKER",
     "CAP'N CRUNCH",
-    "CAPN CRUNCH",
+    "^CAPN CRUNCH",
     "RICE-A-RONI",
     "AQUAFINA",
     "~PROPEL",
@@ -92,11 +92,11 @@
     "~STARRY",
     "MUG ROOT BEER",
     "STACY'S",
-    "STACYS",
+    "^STACYS",
     "~SIETE",
     "POPPI",
     "POPCORNERS",
-    "POP CORNERS",
+    "^POP CORNERS",
     "KURKURE",
     "MIRINDA",
     "~MATADOR",
@@ -112,7 +112,7 @@
    "kind": "product",
    "terms": [
     "TIDE",
-    "TIDE PODS",
+    "^TIDE PODS",
     "~ARIEL",
     "~GAIN",
     "DOWNY",
@@ -123,8 +123,8 @@
     "~DAWN",
     "~FAIRY",
     "FEBREZE",
-    "MR CLEAN",
-    "MR. CLEAN",
+    "^MR CLEAN",
+    "^MR. CLEAN",
     "DON LIMPIO",
     "SWIFFER",
     "BOUNTY",
@@ -138,10 +138,10 @@
     "~VENUS",
     "~BRAUN",
     "ORAL-B",
-    "ORAL B",
+    "^ORAL B",
     "CREST",
     "HEAD & SHOULDERS",
-    "HEAD&SHOULDERS",
+    "^HEAD&SHOULDERS",
     "~H&S",
     "PANTENE",
     "HERBAL ESSENCES",
@@ -155,7 +155,7 @@
     "VICKS",
     "METAMUCIL",
     "PEPTO-BISMOL",
-    "PEPTO BISMOL",
+    "^PEPTO BISMOL",
     "NYQUIL",
     "DAYQUIL",
     "ZZZQUIL",
@@ -173,18 +173,18 @@
    "kind": "store",
    "terms": [
     "WALMART",
-    "WAL-MART",
-    "WAL MART",
-    "WALMART SUPERCENTER",
-    "SAM'S CLUB",
-    "SAMS CLUB",
+    "^WAL-MART",
+    "^WAL MART",
+    "^WALMART SUPERCENTER",
+    "^SAM'S CLUB",
+    "^SAMS CLUB",
     "GREAT VALUE",
     "EQUATE",
     "MARKETSIDE",
     "MAINSTAYS",
     "PARENT'S CHOICE",
     "MEMBER'S MARK",
-    "MEMBERS MARK",
+    "^MEMBERS MARK",
     "FRESHNESS GUARANTEED",
     "BETTERGOODS",
     "FLIPKART",
@@ -201,9 +201,9 @@
    "kind": "store",
    "terms": [
     "MCDONALD'S",
-    "MCDONALDS",
-    "MC DONALDS",
-    "MCDONALD",
+    "^MCDONALDS",
+    "^MC DONALDS",
+    "^MCDONALD",
     "BIG MAC",
     "MCFLURRY",
     "MCCAFE",
@@ -211,14 +211,14 @@
     "HAPPY MEAL",
     "QUARTER POUNDER",
     "MCNUGGETS",
-    "CHICKEN MCNUGGETS",
+    "^CHICKEN MCNUGGETS",
     "MCCHICKEN",
     "MCMUFFIN",
-    "EGG MCMUFFIN",
-    "MCMENU",
+    "^EGG MCMUFFIN",
+    "^MCMENU",
     "MCMENÚ",
     "MCPOLLO",
-    "MCAUTO",
+    "^MCAUTO",
     "MCROYAL"
    ]
   },
@@ -231,8 +231,8 @@
    "kind": "store",
    "terms": [
     "HOME DEPOT",
-    "THE HOME DEPOT",
-    "HOMEDEPOT",
+    "^THE HOME DEPOT",
+    "^HOMEDEPOT",
     "~HUSKY",
     "HDX",
     "GLACIER BAY",
@@ -253,8 +253,8 @@
    "kind": "store",
    "terms": [
     "JERSEY MIKE'S",
-    "JERSEY MIKES",
-    "JERSEY MIKE"
+    "^JERSEY MIKES",
+    "^JERSEY MIKE"
    ]
   },
   {
@@ -266,9 +266,9 @@
    "kind": "service",
    "terms": [
     "~APPLE",
-    "APPLE STORE",
-    "APPLE.COM",
-    "APPLE.COM/BILL",
+    "^APPLE STORE",
+    "^APPLE.COM",
+    "^APPLE.COM/BILL",
     "IPHONE",
     "IPAD",
     "MACBOOK",
@@ -296,16 +296,16 @@
    "kind": "store",
    "terms": [
     "AMAZON",
-    "AMAZON.COM",
-    "AMAZON.ES",
-    "AMAZON.CO.UK",
-    "AMZN",
-    "AMZN MKTP",
-    "AMAZON PRIME",
+    "^AMAZON.COM",
+    "^AMAZON.ES",
+    "^AMAZON.CO.UK",
+    "^AMZN",
+    "^AMZN MKTP",
+    "^AMAZON PRIME",
     "PRIME VIDEO",
     "WHOLE FOODS",
-    "WHOLE FOODS MARKET",
-    "WHOLEFDS",
+    "^WHOLE FOODS MARKET",
+    "^WHOLEFDS",
     "365 BY WHOLE FOODS",
     "AUDIBLE",
     "KINDLE",
@@ -337,7 +337,7 @@
     "GOOGLE",
     "GOOGLE PLAY",
     "GOOGLE ONE",
-    "GOOGLE STORE",
+    "^GOOGLE STORE",
     "YOUTUBE",
     "YOUTUBE PREMIUM",
     "YOUTUBE TV",
@@ -359,7 +359,7 @@
    "kind": "service",
    "terms": [
     "FACEBOOK",
-    "FACEBK",
+    "^FACEBK",
     "INSTAGRAM",
     "WHATSAPP",
     "~MESSENGER",
@@ -379,10 +379,10 @@
    "kind": "service",
    "terms": [
     "MICROSOFT",
-    "MSFT",
+    "^MSFT",
     "XBOX",
     "GAME PASS",
-    "XBOX GAME PASS",
+    "^XBOX GAME PASS",
     "MICROSOFT 365",
     "OFFICE 365",
     "~WINDOWS",
@@ -414,7 +414,7 @@
    "kind": "service",
    "terms": [
     "TESLA",
-    "TESLA SUPERCHARGER",
+    "^TESLA SUPERCHARGER",
     "SUPERCHARGER",
     "CYBERTRUCK",
     "~MODEL 3",
@@ -431,7 +431,7 @@
    "kind": "service",
    "terms": [
     "NETFLIX",
-    "NETFLIX.COM"
+    "^NETFLIX.COM"
    ]
   },
   {
@@ -456,7 +456,7 @@
    "terms": [
     "ANTHROPIC",
     "CLAUDE",
-    "CLAUDE.AI"
+    "^CLAUDE.AI"
    ]
   },
   {
@@ -469,8 +469,8 @@
    "terms": [
     "UBER",
     "UBER EATS",
-    "UBEREATS",
-    "UBER TRIP",
+    "^UBEREATS",
+    "^UBER TRIP",
     "UBER ONE",
     "POSTMATES"
    ]
@@ -498,8 +498,8 @@
    "kind": "card",
    "terms": [
     "VISA",
-    "VISA DEBIT",
-    "VISA CREDIT",
+    "^VISA DEBIT",
+    "^VISA CREDIT",
     "VISA ELECTRON"
    ]
   },
@@ -512,9 +512,9 @@
    "kind": "card",
    "terms": [
     "MASTERCARD",
-    "MASTER CARD",
+    "^MASTER CARD",
     "~MAESTRO",
-    "DEBIT MASTERCARD"
+    "^DEBIT MASTERCARD"
    ]
   },
   {
@@ -541,7 +541,7 @@
    "kind": "card",
    "terms": [
     "BANK OF AMERICA",
-    "BANKAMERICARD",
+    "^BANKAMERICARD",
     "BOFA",
     "~MERRILL"
    ]
@@ -555,8 +555,8 @@
    "kind": "store",
    "terms": [
     "EXXON",
-    "EXXONMOBIL",
-    "EXXON MOBIL",
+    "^EXXONMOBIL",
+    "^EXXON MOBIL",
     "MOBIL",
     "ESSO",
     "MOBIL 1"
@@ -600,7 +600,7 @@
    "color": "#D51900",
    "kind": "product",
    "terms": [
-    "JOHNSON & JOHNSON",
+    "^JOHNSON & JOHNSON",
     "JANSSEN",
     "ACUVUE",
     "STELARA",
@@ -633,7 +633,7 @@
    "color": "#D52B1E",
    "kind": "product",
    "terms": [
-    "ELI LILLY",
+    "^ELI LILLY",
     "~LILLY",
     "MOUNJARO",
     "ZEPBOUND",
@@ -650,7 +650,7 @@
    "color": "#001965",
    "kind": "product",
    "terms": [
-    "NOVO NORDISK",
+    "^NOVO NORDISK",
     "OZEMPIC",
     "WEGOVY",
     "RYBELSUS",
@@ -676,7 +676,7 @@
     "HEETS",
     "ZYN",
     "BOND STREET",
-    "PHILIP MORRIS"
+    "^PHILIP MORRIS"
    ]
   },
   {
@@ -724,9 +724,9 @@
    "kind": "product",
    "terms": [
     "ABBOTT",
-    "ENSURE PLUS",
-    "ENSURE ORIGINAL",
-    "ENSURE MAX",
+    "^ENSURE PLUS",
+    "^ENSURE ORIGINAL",
+    "^ENSURE MAX",
     "~ENSURE",
     "SIMILAC",
     "PEDIASURE",
@@ -815,7 +815,7 @@
    "kind": "product",
    "terms": [
     "INTEL",
-    "INTEL CORE"
+    "^INTEL CORE"
    ]
   },
   {
@@ -841,7 +841,7 @@
    "kind": "product",
    "terms": [
     "SANDISK",
-    "SAN DISK"
+    "^SAN DISK"
    ]
   },
   {
@@ -907,7 +907,7 @@
     "DAIRY QUEEN",
     "DURACELL",
     "SEE'S CANDIES",
-    "SEES CANDIES",
+    "^SEES CANDIES",
     "FRUIT OF THE LOOM",
     "BROOKS RUNNING",
     "BENJAMIN MOORE",
@@ -929,7 +929,7 @@
    "kind": "store",
    "terms": [
     "SHEIN",
-    "SHEIN.COM"
+    "^SHEIN.COM"
    ]
   },
   {
@@ -941,7 +941,7 @@
    "kind": "store",
    "terms": [
     "GAMESTOP",
-    "GAME STOP"
+    "^GAME STOP"
    ]
   },
   {
@@ -977,7 +977,7 @@
     "UNITEDHEALTHCARE",
     "UNITEDHEALTH",
     "OPTUM",
-    "OPTUM RX"
+    "^OPTUM RX"
    ]
   },
   {

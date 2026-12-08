@@ -241,6 +241,7 @@ fun SectionTitle(text: String) {
 private fun PositionRow(vm: AppViewModel, pos: Position) {
     val c = vm.catalog.byTicker[pos.t]
     val sub = when {
+        pos.spentUsd > 0 && pos.labels.isEmpty() -> "Where you shopped"
         pos.spentUsd > 0 -> pos.labels.take(2).joinToString(", ")
         else -> "Spotted ${pos.sightings}× · " + pos.labels.take(1).joinToString()
     }

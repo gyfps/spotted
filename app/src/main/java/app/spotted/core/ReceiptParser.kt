@@ -92,7 +92,7 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
         items.forEach { (t, v) -> hits += Hit(t, v.first.distinct(), round2(v.second), "item") }
         var unmatched = max(0.0, spend - itemSum)
         if (merchant != null) {
-            hits.add(0, Hit(merchant.company.t, listOf(Catalog.pretty(merchant.term)), round2(unmatched), "store"))
+            hits.add(0, Hit(merchant.company.t, emptyList(), round2(unmatched), "store"))
             unmatched = 0.0
         }
         cards.filter { c -> hits.none { it.t == c } }.forEach { hits += Hit(it, listOf("Card payment"), 0.0, "card") }
@@ -122,7 +122,7 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
 
     private val trailingCodes = Regex("""(\s+[A-Z*#]{1,2}|\s*[*])+$""")
     private val priceAtEnd = Regex("""(-)?\s?[$€£]?\s?(-)?(\d{1,5}(?:[.,]\d{3})*[.,]\d{2})\s?(?:[$€£]|EUR|USD|GBP)?(-)?$""")
-    private val leadingQty = Regex("""^\s*\d{1,3}\s*[xX@]\s*""")
+    private val leadingQty = Regex("""^\s*(\d{1,3}\s*[xX@]\s*|\d{1,2}\s+(?=[A-Za-z]))""")
 
     fun splitAmount(text: String): Pair<String, Double?> {
         val t = text.trim().replace(trailingCodes, "").trim()
@@ -165,8 +165,8 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
         return if (Regex("""\b(IVA|NIF|CIF|EUROS?)\b""").containsMatchIn(text.uppercase())) "€" else "$"
     }
 
-    private val ymd = Regex("""\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b""")
-    private val dmy = Regex("""\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})\b""")
+    private val ymd = Regex("""\b(20\d{2})\s?[-/.]\s?(\d{1,2})\s?[-/.]\s?(\d{1,2})\b""")
+    private val dmy = Regex("""\b(\d{1,2})\s?[-/.]\s?(\d{1,2})\s?[-/.]\s?(\d{4}|\d{2})\b""")
 
     fun findDate(text: String, currency: String): LocalDate? {
         ymd.find(text)?.let { m -> date(m.groupValues[1].toInt(), m.groupValues[2].toInt(), m.groupValues[3].toInt())?.let { return it } }

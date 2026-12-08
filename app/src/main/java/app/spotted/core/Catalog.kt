@@ -19,7 +19,7 @@ data class Company(
 ) {
     /** A few of its brands, for display ("Sprite, Fanta, Powerade…"). */
     fun brandNames(max: Int = 12): List<String> = terms.asSequence()
-        .filter { !it.startsWith("~") }
+        .filter { !it.startsWith("~") && !it.startsWith("^") }
         .map { Catalog.pretty(it) }
         .distinctBy { Catalog.normalize(it).replace(" ", "") }
         .filter { Catalog.normalize(it) != Catalog.normalize(short) }
@@ -36,7 +36,7 @@ class Catalog(val companies: List<Company>) {
     private class Term(val needle: String, val weak: Boolean, val company: Company)
 
     private val terms: List<Term> = companies
-        .flatMap { c -> c.terms.map { raw -> Term(" " + normalize(raw.removePrefix("~")) + " ", raw.startsWith("~"), c) } }
+        .flatMap { c -> c.terms.map { raw -> Term(" " + normalize(raw.removePrefix("~").removePrefix("^")) + " ", raw.startsWith("~"), c) } }
         .filter { it.needle.isNotBlank() }
         .sortedByDescending { it.needle.length }
 
@@ -50,13 +50,21 @@ class Catalog(val companies: List<Company>) {
     fun match(text: String, allowWeak: Boolean): List<Match> {
         val hay = " " + normalize(text) + " "
         if (hay.isBlank()) return emptyList()
+        val fixed = " " + ocrLetters(hay.trim()) + " "
         val out = LinkedHashMap<String, Match>()
         for (term in terms) {
             if (term.weak && !allowWeak) continue
             if (term.company.t in out) continue
-            if (hay.contains(term.needle)) out[term.company.t] = Match(term.company, term.needle.trim())
+            if (hay.contains(term.needle) || fixed != hay && fixed.contains(term.needle)) out[term.company.t] = Match(term.company, term.needle.trim())
         }
         return out.values.toList()
+    }
+
+    /** OCR reads O as 0 and I as 1 inside words ("0ZEMPIC", "N1KE"); undo that in words that are mostly letters. */
+    private fun ocrLetters(s: String): String = s.split(' ').joinToString(" ") { w ->
+        val letters = w.count { it.isLetter() }
+        val digits = w.count { it.isDigit() }
+        if (letters >= 3 && digits in 1..2) w.map { when (it) { '0' -> 'O'; '1' -> 'I'; '5' -> 'S'; else -> it } }.joinToString("") else w
     }
 
     private val storeTerms: List<Term> = terms.filter {

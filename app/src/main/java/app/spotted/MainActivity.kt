@@ -14,6 +14,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -78,6 +82,10 @@ class MainActivity : ComponentActivity() {
                             is Screen.Result -> ResultScreen(vm, s.id)
                             is Screen.CompanyPage -> CompanyScreen(vm, s.t, this@MainActivity)
                         }
+                        // Paper behind the status bar, so content scrolls under it cleanly.
+                        if (vm.screen !is Screen.Camera) Box(
+                            Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Ink.Paper),
+                        )
                         busy?.let { msg ->
                             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
                                 Column(

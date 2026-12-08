@@ -219,12 +219,10 @@ if r:
     adb('shell', 'input', 'tap', str(r[0]), str(r[1]))
     time.sleep(3)
     shot('wallet_picker_or_authorize')
-    if find('Authorize', timeout=15):
-        tap('Authorize', exact=False)
-    else:
+    if not find('^AUTHORIZE$', timeout=15):
         # Seeker Connect may show its own chooser first.
         tap('FakeWallet|Fake Wallet|Solana', timeout=10)
-        tap('Authorize', timeout=20)
+    tap('^AUTHORIZE$', timeout=20)
     time.sleep(3)
     shot('wallet_connected')
     need('^Buy ', timeout=25)
@@ -232,8 +230,9 @@ if r:
     tap('^Buy ')
     time.sleep(4)
     shot('wallet_sign_request')
-    if find('Authorize|Sign|Approve', timeout=20):
-        tap('Authorize|Sign|Approve')
+    if find('^(AUTHORIZE|SIGN|APPROVE|SEND|SIGN AND SEND)$', timeout=25):
+        shot('wallet_sign_screen')
+        tap('^(AUTHORIZE|SIGN|APPROVE|SEND|SIGN AND SEND)$')
     time.sleep(6)
     shot('after_sign')
     back()

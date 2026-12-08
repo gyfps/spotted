@@ -3,6 +3,7 @@ package app.spotted.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,6 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,9 +60,11 @@ fun ResultScreen(vm: AppViewModel, id: String) {
                 buildAnnotatedString {
                     if (n == 0) append("No listed company on this one yet.")
                     else {
+                        append("Your ")
+                        scan.total?.let { append(money(it, cur) + " ") }
+                        append(if (scan.title == "Receipt") "receipt paid " else "at ${scan.title} paid ")
                         withStyle(SpanStyle(background = Ink.Marker)) { append("$n listed ${if (n == 1) "company" else "companies"}") }
-                        append(if (matched > 0) " got ${money(matched, cur)}" else " on this receipt")
-                        scan.total?.let { append(" of this ${money(it, cur)} ${scan.title} receipt.") } ?: append(".")
+                        append(".")
                     }
                 },
                 style = Type.Title,
@@ -105,7 +109,7 @@ private fun HitRow(vm: AppViewModel, h: Hit, cur: String) {
     val c = vm.catalog.byTicker[h.t]
     val market by vm.market.collectAsState()
     val role = when (h.role) {
-        "store" -> "The store"
+        "store" -> "Where you shopped"
         "card" -> "Card network, took a fee"
         "label" -> h.labels.joinToString(", ")
         else -> h.labels.take(3).joinToString(", ")
@@ -134,20 +138,22 @@ private fun Slip(rows: List<app.spotted.core.Row>, vm: AppViewModel) {
         rows.forEachIndexed { i, r ->
             val sym = r.t?.let { vm.catalog.byTicker[it]?.t }
             if (i < firstPriced && r.amount == null) {
-                Text(
-                    r.text, style = if (sym != null) Type.PrintStrong else Type.Print, textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 1.dp),
-                )
+                // The store's name as we know it, even if the printer smudged it.
+                val name = if (r.role == "store" && i < 3) vm.catalog.byTicker[r.t]?.short?.uppercase() ?: r.text else r.text
+                Box(Modifier.fillMaxWidth().padding(vertical = 1.dp), contentAlignment = Alignment.Center) {
+                    Text(name, style = if (sym != null) Type.PrintStrong else Type.Print, textAlign = TextAlign.Center, modifier = Modifier.marker(on = sym != null))
+                }
                 return@forEachIndexed
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    r.label.ifBlank { r.text }, style = Type.Print, maxLines = 2,
-                    modifier = Modifier.weight(1f, fill = false).marker(on = sym != null && r.role != "card", color = if (r.role == "store") Ink.MarkerSoft else Ink.Marker),
-                )
-                if (sym != null) Tag(sym, Modifier.padding(start = 8.dp), bg = if (r.role == "card") Ink.Faded else Ink.Ink)
-                Spacer1()
-                Spacer(Modifier.width(8.dp))
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        r.label.ifBlank { r.text }, style = Type.Print, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false).marker(on = sym != null && r.role != "card", color = if (r.role == "store") Ink.MarkerSoft else Ink.Marker),
+                    )
+                    if (sym != null) Tag(sym, Modifier.padding(start = 8.dp), bg = if (r.role == "card") Ink.Faded else Ink.Ink)
+                }
+                Spacer(Modifier.width(10.dp))
                 r.amount?.let { Text(String.format(java.util.Locale.US, "%.2f", it), style = Type.Print) }
             }
         }
