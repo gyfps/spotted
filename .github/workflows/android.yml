@@ -39,8 +39,10 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-configuration-cache testDebugUnitTest assembleRelease -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }}
-          cp app/build/outputs/apk/release/app-release.apk spotted.apk
-          ls -lh spotted.apk
+          ls -lh app/build/outputs/apk/release/
+          cp app/build/outputs/apk/release/app-arm64-v8a-release.apk spotted.apk
+          cp app/build/outputs/apk/release/app-x86_64-release.apk spotted-emulator.apk
+          ls -lh spotted*.apk
       - name: Test report
         if: failure()
         run: |
@@ -48,16 +50,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: spotted-apk
-          path: spotted.apk
+          path: spotted*.apk
       - name: Release
         if: ${{ github.event.inputs.release != '' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.inputs.release }}
           name: Spotted ${{ github.event.inputs.release }}
-          files: spotted.apk
+          files: |
+            spotted.apk
+            spotted-emulator.apk
           body: |
-            Spotted for Android (Solana Seeker). Install `spotted.apk`, open it, and tap "Try a sample receipt" if you have no receipt at hand.
+            Spotted for Android (Solana Seeker). Install `spotted.apk` (arm64: Seeker and any modern phone), open it, and tap "Try a sample receipt" if you have no receipt at hand. `spotted-emulator.apk` is the x86_64 build for Android emulators.
 
   emulator:
     needs: build
@@ -90,7 +94,7 @@ jobs:
           script: |
             mkdir -p out
             adb shell settings put system screen_off_timeout 1800000
-            python3 scripts/e2e.py spotted.apk fakewallet.apk out ; echo $? > out/exit_code
+            python3 scripts/e2e.py spotted-emulator.apk fakewallet.apk out ; echo $? > out/exit_code
             adb logcat -d -s Spotted:* AndroidRuntime:E > out/logcat.txt || true
             test "$(cat out/exit_code)" = "0"
       - uses: actions/upload-artifact@v4
@@ -137,7 +141,7 @@ jobs:
           script: |
             mkdir -p out
             adb shell settings put system screen_off_timeout 1800000
-            python3 scripts/demo.py spotted.apk fakewallet.apk out ; echo $? > out/exit_code
+            python3 scripts/demo.py spotted-emulator.apk fakewallet.apk out ; echo $? > out/exit_code
             adb logcat -d -s Spotted:* AndroidRuntime:E > out/logcat.txt || true
             test "$(cat out/exit_code)" = "0"
       - uses: actions/upload-artifact@v4
