@@ -88,10 +88,7 @@ jobs:
           script: |
             mkdir -p out
             adb shell settings put system screen_off_timeout 1800000
-            (adb shell screenrecord --bit-rate 8000000 --time-limit 180 /sdcard/run.mp4 &) ; sleep 1
             python3 scripts/e2e.py spotted.apk fakewallet.apk out ; echo $? > out/exit_code
-            adb shell pkill -SIGINT screenrecord || true ; sleep 3
-            adb pull /sdcard/run.mp4 out/run.mp4 || true
             adb logcat -d -s Spotted:* AndroidRuntime:E > out/logcat.txt || true
             test "$(cat out/exit_code)" = "0"
       - uses: actions/upload-artifact@v4

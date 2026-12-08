@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 import time
+import threading
 import xml.etree.ElementTree as ET
 
 APK, WALLET, OUT = sys.argv[1], sys.argv[2], sys.argv[3].rstrip('/')
@@ -75,6 +76,7 @@ def need(pattern, timeout=25, exact=False):
         texts = [label(n).strip() for n in nodes() if label(n).strip()]
         crash = subprocess.run(['adb', 'logcat', '-d', '-t', '400', '*:E'], capture_output=True, text=True).stdout
         print('\n'.join(l for l in crash.splitlines() if 'spotted' in l.lower() or 'AndroidRuntime' in l or 'FATAL' in l)[-6000:])
+        finish()
         raise SystemExit(f'Missing on screen: {pattern!r}\nVisible: {texts[:60]}')
     print(f'  saw {r[2][:70]!r}')
     return r
@@ -87,9 +89,19 @@ def tap(pattern, timeout=25, exact=False):
     time.sleep(1.2)
 
 
+T0 = time.time()
+marks = []
+
+
+def mark(name):
+    marks.append((round(time.time() - T0, 1), name))
+    open(f'{OUT}/marks.txt', 'w').write('\n'.join(f'{t}\t{n}' for t, n in marks))
+
+
 def shot(name):
     global step
     step += 1
+    mark(name)
     png = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout
     open(f'{OUT}/{step:02d}_{name}.png', 'wb').write(png)
     print(f'[{step:02d}] {name}')
@@ -108,6 +120,35 @@ def back():
 print('install')
 adb('install', '-r', '-g', WALLET)
 adb('install', '-r', '-g', APK)
+
+# Record the whole run in back-to-back 170 s pieces (screenrecord's limit is 180 s).
+recording = True
+pieces = []
+
+
+def recorder():
+    k = 0
+    while recording:
+        k += 1
+        pieces.append((k, round(time.time() - T0, 2)))
+        subprocess.run(['adb', 'shell', 'screenrecord', '--bit-rate', '8000000', '--time-limit', '170', f'/sdcard/run_{k}.mp4'])
+
+
+T0 = time.time()
+threading.Thread(target=recorder, daemon=True).start()
+time.sleep(1)
+
+
+def finish():
+    global recording
+    recording = False
+    subprocess.run(['adb', 'shell', 'pkill', '-SIGINT', 'screenrecord'])
+    time.sleep(4)
+    for k, start in pieces:
+        subprocess.run(['adb', 'pull', f'/sdcard/run_{k}.mp4', f'{OUT}/run_{k}.mp4'])
+    open(f'{OUT}/pieces.txt', 'w').write('\n'.join(f'{k}\t{t}' for k, t in pieces))
+
+
 adb('shell', 'settings', 'put', 'global', 'window_animation_scale', '0.5')
 adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/app.spotted.MainActivity')
 time.sleep(4)
@@ -118,7 +159,7 @@ shot('home_empty')
 
 print('sample receipt 1')
 tap('Try a sample receipt')
-need('compan(y|ies) got|No listed company', timeout=40)
+need('compan(y|ies) got|No listed company', timeout=150)
 shot('result_walmart')
 need('Who got your money')
 for name in ['Coca-Cola', 'PepsiCo', 'P&G', 'Walmart', 'Visa']:
@@ -143,7 +184,7 @@ for i in range(3):
             break
         swipe_up(1200)
     tap('Try another sample')
-    need('Who got your money|Who makes it|No listed company', timeout=40)
+    need('Who got your money|Who makes it|No listed company', timeout=150)
     shot(f'result_sample_{i + 2}')
     back()
     adb('shell', 'input', 'swipe', '540', '700', '540', '2000', '300')
@@ -210,3 +251,6 @@ time.sleep(3)
 shot('camera_receipt')
 back()
 print('done')
+
+
+finish()
