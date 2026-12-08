@@ -187,7 +187,7 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
         "JAN" to 1, "ENE" to 1, "FEB" to 2, "MAR" to 3, "APR" to 4, "ABR" to 4, "MAY" to 5, "JUN" to 6, "JUL" to 7,
         "AUG" to 8, "AGO" to 8, "SEP" to 9, "OCT" to 10, "NOV" to 11, "DEC" to 12, "DIC" to 12,
     )
-    private val monthDay = Regex("""\b([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(20\d{2})\b""")
+    private val monthDay = Regex("""\b([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s*(20\d{2})\b""")
     private val dayMonth = Regex("""\b(\d{1,2})\s+(?:de\s+)?([A-Za-z]{3})[a-z]*\.?\s+(?:de\s+)?(20\d{2})\b""")
 
     fun findDate(text: String, currency: String): LocalDate? {

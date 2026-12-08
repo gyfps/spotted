@@ -102,6 +102,17 @@ for (const c of companies) {
   } catch (e) {
     console.warn(`! history ${c.t}: ${e.message}`);
   }
+  // Thin xStock pools print the odd wild close (Visa at 3.5x for a day). Replace any close more than 30% away
+  // from the median of the week around it with that median, so the shadow portfolio never buys at a misprint.
+  const fixed = h.map((v, i) => {
+    if (v == null) return v;
+    const win = h.slice(Math.max(0, i - 3), i + 4).filter((x) => x != null).sort((a, b) => a - b);
+    const med = win[Math.floor(win.length / 2)];
+    return Math.abs(v / med - 1) > 0.3 ? round(med) : v;
+  });
+  const nFixed = fixed.filter((v, i) => v !== h[i]).length;
+  if (nFixed) console.log(`  ${c.t}: smoothed ${nFixed} misprinted closes`);
+  h = fixed;
   const oc = onchain[c.mint] || {};
   market.c[c.t] = {
     p: round(m.current_price),

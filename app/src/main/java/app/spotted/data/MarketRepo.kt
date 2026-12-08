@@ -76,7 +76,11 @@ class MarketRepo(private val context: Context) {
         if (out.isNotEmpty()) {
             _live.value = out
             val m = _market.value
-            _market.value = m.copy(c = m.c.mapValues { (t, q) -> out[t]?.let { q.copy(p = it, pc = q.pc ?: q.p) } ?: q })
+            // A live pool price far from CoinGecko's (a stale or broken pool) is ignored.
+            _market.value = m.copy(c = m.c.mapValues { (t, q) ->
+                val ref = q.pc ?: q.p
+                out[t]?.takeIf { ref == null || kotlin.math.abs(it / ref - 1) < 0.2 }?.let { q.copy(p = it, pc = ref) } ?: q
+            })
         }
     }
 }

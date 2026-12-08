@@ -86,7 +86,7 @@ fun AddSubscriptionSheet(vm: AppViewModel, onClose: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Logo(c, 28.dp)
                     Spacer(Modifier.width(10.dp))
-                    Text("${p.name} is ${c?.name ?: p.t}.", style = Type.BodyStrong, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (c != null && c.short.equals(p.name, true)) "${c.name} · ${c.sym}" else "${p.name} is ${c?.name ?: p.t} · ${c?.sym ?: ""}", style = Type.BodyStrong, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Spacer(Modifier.height(14.dp))
                 Text("You pay a month", style = Type.Small, color = Ink.Faded)

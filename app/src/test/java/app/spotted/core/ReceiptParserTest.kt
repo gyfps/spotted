@@ -147,6 +147,7 @@ class ReceiptParserTest {
 
     @Test fun `dates written with month names`() {
         assertEquals(LocalDate.of(2026, 12, 2), parser.findDate("Dec 2, 2026 at 7:41 PM", "$"))
+        assertEquals(LocalDate.of(2026, 12, 2), parser.findDate("Dec 2,2026 at 7:41 PM", "$"))
         assertEquals(LocalDate.of(2026, 11, 14), parser.findDate("14 nov 2026", "€"))
         assertEquals(LocalDate.of(2026, 8, 3), parser.findDate("3 de agosto de 2026", "€"))
     }
