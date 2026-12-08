@@ -1,0 +1,153 @@
+package app.spotted.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.spotted.AppViewModel
+import app.spotted.Screen
+import app.spotted.core.Hit
+import app.spotted.core.Shadow
+
+@Composable
+fun ResultScreen(vm: AppViewModel, id: String) {
+    val scans by vm.store.scans.collectAsState()
+    val market by vm.market.collectAsState()
+    val scan = scans.firstOrNull { it.id == id } ?: run { Text("Scan not found", Modifier.statusBarsPadding().padding(20.dp)); return }
+    val shadow = remember(scan, market) { Shadow.build(listOf(scan), market) }
+    val paid = scan.hits.filter { it.amount > 0 }
+    val cur = scan.currency
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("←", style = Type.Title, modifier = Modifier.clickable(role = Role.Button) { vm.back() }.padding(end = 12.dp))
+            Spacer1()
+            Text("Delete", style = Type.Small, color = Ink.Faded, modifier = Modifier.clickable(role = Role.Button) { vm.deleteScan(scan.id) }.padding(8.dp))
+        }
+
+        if (scan.kind == "receipt") {
+            val matched = paid.sumOf { it.amount }
+            val n = scan.hits.size
+            Text(
+                buildAnnotatedString {
+                    if (n == 0) append("No listed company on this one yet.")
+                    else {
+                        withStyle(SpanStyle(background = Ink.Marker)) { append("$n listed ${if (n == 1) "company" else "companies"}") }
+                        append(if (matched > 0) " got ${money(matched, cur)}" else " on this receipt")
+                        scan.total?.let { append(" of this ${money(it, cur)} ${scan.title} receipt.") } ?: append(".")
+                    }
+                },
+                style = Type.Title,
+            )
+            if (shadow.spentUsd > 0) {
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("As their stock since ${shortDay(scan.day)}: ${money(shadow.valueUsd)} ", style = Type.Body, color = Ink.Faded)
+                    Delta(shadow.gainPct, style = Type.BodyStrong)
+                }
+            }
+        } else {
+            Text(buildAnnotatedString {
+                append("Spotted ")
+                withStyle(SpanStyle(background = Ink.Marker)) { append(scan.title) }
+                append(".")
+            }, style = Type.Title)
+            Text(scan.hits.firstOrNull()?.labels?.firstOrNull().orEmpty(), style = Type.Body, color = Ink.Faded)
+        }
+
+        if (scan.hits.isNotEmpty()) {
+            SectionTitle(if (paid.isNotEmpty()) "Who got your money" else "Who makes it")
+            for (h in scan.hits) HitRow(vm, h, cur)
+            if (scan.unmatched > 0.005) {
+                Text(
+                    "${money(scan.unmatched, cur)} went to companies without a tokenized stock yet.",
+                    style = Type.Small, color = Ink.Faded, modifier = Modifier.padding(top = 10.dp),
+                )
+            }
+        }
+
+        if (scan.rows.isNotEmpty() && scan.kind == "receipt") {
+            SectionTitle("Your receipt, re-printed")
+            Slip(scan.rows, vm)
+        }
+        Spacer(Modifier.height(40.dp))
+    }
+}
+
+@Composable
+private fun HitRow(vm: AppViewModel, h: Hit, cur: String) {
+    val c = vm.catalog.byTicker[h.t]
+    val market by vm.market.collectAsState()
+    val role = when (h.role) {
+        "store" -> "The store"
+        "card" -> "Card network, took a fee"
+        "label" -> h.labels.joinToString(", ")
+        else -> h.labels.take(3).joinToString(", ")
+    }
+    CompanyRow(
+        logo = { Logo(c) }, title = c?.short ?: h.t, tag = c?.sym ?: h.t, sub = role,
+        right = if (h.amount > 0) money(h.amount, cur) else price(market.price(h.t)),
+        rightSub = null, rightPct = market.c[h.t]?.ch,
+        onClick = { vm.go(Screen.CompanyPage(h.t)) },
+    )
+}
+
+/** The receipt as we read it, with what we spotted marked. */
+@Composable
+private fun Slip(rows: List<app.spotted.core.Row>, vm: AppViewModel) {
+    val firstPriced = rows.indexOfFirst { it.amount != null }.let { if (it < 0) rows.size else it }
+    Column(
+        Modifier.fillMaxWidth().clip(TornEdge()).background(Ink.Slip)
+            .padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 30.dp),
+        verticalArrangement = Arrangement.spacedBy(1.dp),
+    ) {
+        rows.forEachIndexed { i, r ->
+            val sym = r.t?.let { vm.catalog.byTicker[it]?.t }
+            if (i < firstPriced && r.amount == null) {
+                Text(
+                    r.text, style = if (sym != null) Type.PrintStrong else Type.Print, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 1.dp),
+                )
+                return@forEachIndexed
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    r.label.ifBlank { r.text }, style = Type.Print, maxLines = 2,
+                    modifier = Modifier.weight(1f, fill = false).marker(on = sym != null && r.role != "card", color = if (r.role == "store") Ink.MarkerSoft else Ink.Marker),
+                )
+                if (sym != null) Tag(sym, Modifier.padding(start = 8.dp), bg = if (r.role == "card") Ink.Faded else Ink.Ink)
+                Spacer1()
+                Spacer(Modifier.width(8.dp))
+                r.amount?.let { Text(String.format(java.util.Locale.US, "%.2f", it), style = Type.Print) }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Text("Read on this phone with ML Kit", style = Type.Print.copy(fontSize = 10.sp), color = Ink.Faded, modifier = Modifier.align(Alignment.CenterHorizontally))
+    }
+}

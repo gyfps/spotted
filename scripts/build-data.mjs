@@ -1,0 +1,123 @@
+// Builds the market data Spotted reads, from the CoinGecko API (and its
+// GeckoTerminal onchain API for Solana liquidity).
+//
+//   node scripts/build-data.mjs
+//
+// Inputs:  data/brands.json (hand-curated brand -> company -> xStock map)
+// Outputs: data/market.json                     (fetched by the app at runtime)
+//          app/src/main/assets/companies.json   (bundled in the APK: brands + mints + logos)
+//          app/src/main/assets/market.json      (bundled snapshot, so the app works offline)
+//
+// COINGECKO_API_KEY (optional) switches to the Pro API. Without it the keyless
+// public API is used, paced to stay inside its rate limit. No key ever ships in the app.
+
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+
+const KEY = process.env.COINGECKO_API_KEY || '';
+const CG = KEY ? 'https://pro-api.coingecko.com/api/v3' : 'https://api.coingecko.com/api/v3';
+const GT = 'https://api.geckoterminal.com/api/v2';
+const PACE = KEY ? 300 : 4500;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function get(url, { tries = 6, headers = {} } = {}) {
+  for (let i = 0; i < tries; i++) {
+    const res = await fetch(url, {
+      headers: { accept: 'application/json', ...(KEY && url.startsWith(CG) ? { 'x-cg-pro-api-key': KEY } : {}), ...headers },
+    }).catch((e) => ({ ok: false, status: 0, err: e }));
+    if (res.ok) return res.json();
+    const wait = res.status === 429 ? 30_000 * (i + 1) : 3_000 * (i + 1);
+    console.warn(`  ${res.status} ${url.replace(CG, '').slice(0, 90)} - retry in ${wait / 1000}s`);
+    await sleep(wait);
+  }
+  throw new Error(`failed: ${url}`);
+}
+
+const round = (x, sig = 5) => (x == null || !isFinite(x) ? null : Number(x.toPrecision(sig)));
+
+const brands = JSON.parse(await readFile('data/brands.json', 'utf8'));
+const ids = brands.companies.map((c) => c.cg);
+
+console.log('markets…');
+const markets = await get(`${CG}/coins/markets?vs_currency=usd&ids=${ids.join(',')}&per_page=250&price_change_percentage=24h,7d,30d,1y`);
+const byId = Object.fromEntries(markets.map((m) => [m.id, m]));
+await sleep(PACE);
+
+console.log('platforms…');
+const list = await get(`${CG}/coins/list?include_platform=true`);
+const mintOf = Object.fromEntries(list.filter((c) => ids.includes(c.id)).map((c) => [c.id, c.platforms?.solana || '']));
+await sleep(PACE);
+
+const companies = [];
+for (const c of brands.companies) {
+  const m = byId[c.cg];
+  const mint = mintOf[c.cg];
+  if (!m || !mint) { console.warn(`! skip ${c.t}: ${c.cg} ${m ? 'has no Solana mint' : 'not found'}`); continue; }
+  companies.push({ ...c, mint, img: m.image, sym: m.symbol.toUpperCase() });
+}
+console.log(`${companies.length}/${brands.companies.length} companies resolved`);
+
+// Solana liquidity and onchain volume, 30 tokens per call.
+console.log('onchain liquidity…');
+const onchain = {};
+for (let i = 0; i < companies.length; i += 30) {
+  const chunk = companies.slice(i, i + 30);
+  const j = await get(`${GT}/networks/solana/tokens/multi/${chunk.map((c) => c.mint).join(',')}`);
+  for (const t of j.data || []) {
+    const a = t.attributes;
+    onchain[a.address] = { liq: Number(a.total_reserve_in_usd) || 0, vol: Number(a.volume_usd?.h24) || 0, px: Number(a.price_usd) || null };
+  }
+  await sleep(2500);
+}
+
+// One year of daily closes per company, aligned on a shared start day.
+console.log('history…');
+const DAY = 86400_000;
+const today = Math.floor(Date.now() / DAY);
+const start = today - 365;
+const market = { updated: new Date().toISOString(), source: 'CoinGecko API', start: new Date(start * DAY).toISOString().slice(0, 10), c: {} };
+for (const c of companies) {
+  const m = byId[c.cg];
+  let h = [];
+  try {
+    const j = await get(`${CG}/coins/${c.cg}/market_chart?vs_currency=usd&days=365&interval=daily`);
+    const byDay = new Map();
+    for (const [t, p] of j.prices || []) byDay.set(Math.floor(t / DAY), p);
+    let last = null;
+    for (let d = start; d <= today; d++) {
+      if (byDay.has(d)) last = byDay.get(d);
+      h.push(last == null ? null : round(last));
+    }
+  } catch (e) {
+    console.warn(`! history ${c.t}: ${e.message}`);
+  }
+  const oc = onchain[c.mint] || {};
+  market.c[c.t] = {
+    p: round(m.current_price),
+    ch: round(m.price_change_percentage_24h_in_currency ?? m.price_change_percentage_24h, 3),
+    ch7: round(m.price_change_percentage_7d_in_currency, 3),
+    ch30: round(m.price_change_percentage_30d_in_currency, 3),
+    mc: Math.round(m.market_cap || 0),
+    v: Math.round(m.total_volume || 0),
+    liq: Math.round(oc.liq || 0),
+    h,
+  };
+  process.stdout.write('.');
+  await sleep(PACE);
+}
+console.log();
+
+// Currency conversion (receipts in EUR/GBP) and the SKR price, also from CoinGecko.
+try {
+  const r = (await get(`${CG}/exchange_rates`)).rates;
+  market.fx = { eur: round(r.usd.value / r.eur.value, 5), gbp: round(r.usd.value / r.gbp.value, 5) };
+  await sleep(PACE);
+  market.skr = round((await get(`${CG}/simple/price?ids=seeker&vs_currencies=usd`)).seeker?.usd, 4);
+} catch (e) { console.warn('! fx/skr', e.message); }
+
+const assets = 'app/src/main/assets';
+await mkdir(assets, { recursive: true });
+const json = JSON.stringify(market);
+await writeFile('data/market.json', json);
+await writeFile(`${assets}/market.json`, json);
+await writeFile(`${assets}/companies.json`, JSON.stringify({ companies: companies.map(({ t, name, short, cg, color, kind, terms, mint, img, sym }) => ({ t, name, short, cg, color, kind, terms, mint, img, sym })) }));
+console.log(`wrote market.json (${(json.length / 1024).toFixed(0)} KB) and companies.json`);

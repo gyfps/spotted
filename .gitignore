@@ -1,0 +1,13 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.kotlin/
+keys/
+*.jks
+!app/spotted-demo.keystore
+demo_out/
+node_modules/

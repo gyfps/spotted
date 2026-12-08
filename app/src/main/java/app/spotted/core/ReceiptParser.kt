@@ -1,0 +1,189 @@
+package app.spotted.core
+
+import kotlinx.serialization.Serializable
+import java.time.LocalDate
+import kotlin.math.abs
+import kotlin.math.max
+
+/** One line of text found by OCR, with its box in image pixels. */
+data class OcrLine(val text: String, val left: Int, val top: Int, val right: Int, val bottom: Int) {
+    val cy get() = (top + bottom) / 2
+    val height get() = bottom - top
+}
+
+/** A printed row of the receipt, rebuilt from OCR lines that sit at the same height. */
+@Serializable
+data class Row(val text: String, val label: String, val amount: Double? = null, val t: String? = null, val role: String? = null)
+
+/** Money (or a sighting) attributed to one company. role: store, item, card, label. */
+@Serializable
+data class Hit(val t: String, val labels: List<String>, val amount: Double, val role: String)
+
+data class ParsedReceipt(
+    val rows: List<Row>,
+    val merchant: String?,
+    val total: Double?,
+    val currency: String,
+    val date: LocalDate?,
+    val hits: List<Hit>,
+    /** Money on the receipt we could not tie to a listed company. */
+    val unmatched: Double,
+)
+
+/**
+ * Turns OCR output of a receipt into who-got-the-money.
+ *
+ * The store gets what is left after the brands we can name on item lines, so a $31.85 Walmart run
+ * with a $2.48 Coke is $2.48 to Coca-Cola and $29.37 to Walmart. Card networks are noted, not paid.
+ */
+class ReceiptParser(private val catalog: Catalog, private val today: LocalDate = LocalDate.now()) {
+
+    fun parse(lines: List<OcrLine>): ParsedReceipt {
+        val rows = groupRows(lines)
+        val currency = currencyOf(rows.joinToString("\n") { it.text })
+        val date = rows.firstNotNullOfOrNull { findDate(it.text, currency) }
+
+        val totalIdx = totalRow(rows)
+        val total = totalIdx?.let { rows[it].amount }
+        val firstPriced = rows.indexOfFirst { it.amount != null && !isMeta(it.label) }.let { if (it < 0) rows.size else it }
+        val headerEnd = minOf(max(firstPriced, 1), 8)
+
+        // The store: a name in the header (weak terms allowed there), else a store or service named anywhere.
+        val merchant: Catalog.Match? = (0 until minOf(headerEnd, rows.size)).firstNotNullOfOrNull { i ->
+            catalog.match(rows[i].text, allowWeak = true).firstOrNull { it.company.kind != "card" }
+        } ?: rows.asSequence()
+            .filter { it.amount == null }
+            .flatMap { catalog.match(it.text, allowWeak = false).asSequence() }
+            .firstOrNull { it.company.kind == "store" || it.company.kind == "service" }
+        val merchantT = merchant?.company?.t
+
+        val out = rows.toMutableList()
+        val items = LinkedHashMap<String, Pair<MutableList<String>, Double>>()
+        val cards = LinkedHashSet<String>()
+        val itemEnd = totalIdx ?: rows.size
+
+        rows.forEachIndexed { i, row ->
+            val inHeader = i < headerEnd
+            val matches = catalog.match(row.text, allowWeak = inHeader)
+            val card = matches.firstOrNull { it.company.kind == "card" }
+            if (card != null && !inHeader) {
+                cards += card.company.t
+                out[i] = row.copy(t = card.company.t, role = "card")
+                return@forEachIndexed
+            }
+            if (inHeader && merchantT != null && matches.any { it.company.t == merchantT }) {
+                out[i] = row.copy(t = merchantT, role = "store")
+                return@forEachIndexed
+            }
+            val amt = row.amount
+            if (i >= itemEnd || amt == null || amt <= 0 || isMeta(row.label)) return@forEachIndexed
+            val m = matches.firstOrNull { it.company.kind != "card" } ?: return@forEachIndexed
+            out[i] = row.copy(t = m.company.t, role = if (m.company.t == merchantT) "store" else "item")
+            if (m.company.t == merchantT) return@forEachIndexed // store brands are the store's money
+            val prev = items[m.company.t]
+            if (prev == null) items[m.company.t] = mutableListOf(row.label) to amt
+            else { prev.first += row.label; items[m.company.t] = prev.first to prev.second + amt }
+        }
+
+        val itemSum = items.values.sumOf { it.second }
+        val spend = total ?: rows.subList(0, itemEnd).filter { it.amount != null && it.amount > 0 && !isMeta(it.label) }.sumOf { it.amount!! }
+        val hits = mutableListOf<Hit>()
+        items.forEach { (t, v) -> hits += Hit(t, v.first.distinct(), round2(v.second), "item") }
+        var unmatched = max(0.0, spend - itemSum)
+        if (merchant != null) {
+            hits.add(0, Hit(merchant.company.t, listOf(Catalog.pretty(merchant.term)), round2(unmatched), "store"))
+            unmatched = 0.0
+        }
+        cards.filter { c -> hits.none { it.t == c } }.forEach { hits += Hit(it, listOf("Card payment"), 0.0, "card") }
+
+        return ParsedReceipt(out, merchant?.company?.short, total, currency, date, hits, round2(unmatched))
+    }
+
+    // ---- rows ----
+
+    fun groupRows(lines: List<OcrLine>): List<Row> {
+        if (lines.isEmpty()) return emptyList()
+        val h = lines.map { it.height }.sorted()[lines.size / 2].coerceAtLeast(1)
+        val sorted = lines.filter { it.text.isNotBlank() }.sortedBy { it.cy }
+        val groups = mutableListOf<MutableList<OcrLine>>()
+        for (l in sorted) {
+            val g = groups.lastOrNull()
+            if (g != null && abs(g.map { it.cy }.average() - l.cy) < h * 0.55) g += l else groups += mutableListOf(l)
+        }
+        return groups.map { g ->
+            val text = g.sortedBy { it.left }.joinToString("  ") { it.text.trim() }
+            val (label, amount) = splitAmount(text)
+            Row(text, label, amount)
+        }
+    }
+
+    // ---- amounts ----
+
+    private val trailingCodes = Regex("""(\s+[A-Z*#]{1,2}|\s*[*])+$""")
+    private val priceAtEnd = Regex("""(-)?\s?[$€£]?\s?(-)?(\d{1,5}(?:[.,]\d{3})*[.,]\d{2})\s?(?:[$€£]|EUR|USD|GBP)?(-)?$""")
+    private val leadingQty = Regex("""^\s*\d{1,3}\s*[xX@]\s*""")
+
+    fun splitAmount(text: String): Pair<String, Double?> {
+        val t = text.trim().replace(trailingCodes, "").trim()
+        val m = priceAtEnd.find(t) ?: return text.trim() to null
+        val neg = m.groupValues[1].isNotEmpty() || m.groupValues[2].isNotEmpty() || m.groupValues[4].isNotEmpty()
+        val value = parseNumber(m.groupValues[3]) ?: return text.trim() to null
+        val label = t.substring(0, m.range.first).replace(leadingQty, "").trim().trimEnd('$', '€', '£').trim()
+        return label to if (neg) -value else value
+    }
+
+    fun parseNumber(s: String): Double? {
+        val lastSep = max(s.lastIndexOf('.'), s.lastIndexOf(','))
+        if (lastSep < 0) return s.toDoubleOrNull()
+        val whole = s.substring(0, lastSep).replace(".", "").replace(",", "")
+        return "$whole.${s.substring(lastSep + 1)}".toDoubleOrNull()
+    }
+
+    private val totalWords = Regex("""\b(TOTAL|TOTAAL|TOTALE|SUMME|IMPORTE|A PAGAR|BALANCE DUE|AMOUNT DUE|TOTAL DUE|GRAND TOTAL|MONTANT)\b""")
+    private val notTotal = Regex("""\b(SUB ?TOTAL|SUBTOTAAL|TOTAL (TAX|SAVINGS|SAVED|ITEMS|DISCOUNT)|ITEMS|ARTICULOS|ARTÍCULOS|IVA|VAT|TAX|AHORRO|DESCUENTO|BASE)\b""")
+    private val metaWords = Regex("""\b(SUB ?TOTAL|TOTAL|TAX|IVA|VAT|CASH|CHANGE|CAMBIO|EFECTIVO|ENTREGADO|TENDER|TENDERED|DEBIT|CREDIT|CARD|TARJETA|VISA|MASTERCARD|AMEX|BALANCE|SAVINGS|AHORRO|DESCUENTO|DISCOUNT|COUPON|TIP|PROPINA|ROUND|REDONDEO|AUTH|APPROVED|AID|TC|REF|BASE|NET|PAID|PAGADO|IMPORTE|A PAGAR)\b""")
+
+    private fun isMeta(label: String) = metaWords.containsMatchIn(Catalog.normalize(label))
+
+    fun totalRow(rows: List<Row>): Int? {
+        val cands = rows.withIndex().filter { (_, r) ->
+            val n = Catalog.normalize(r.label)
+            r.amount != null && r.amount > 0 && totalWords.containsMatchIn(n) && !notTotal.containsMatchIn(n)
+        }
+        return cands.maxByOrNull { it.value.amount!! }?.index
+    }
+
+    // ---- currency and date ----
+
+    fun currencyOf(text: String): String {
+        val counts = mapOf("€" to text.count { it == '€' } + Regex("""\bEUR\b""").findAll(text).count(),
+            "£" to text.count { it == '£' } + Regex("""\bGBP\b""").findAll(text).count(),
+            "$" to text.count { it == '$' } + Regex("""\bUSD\b""").findAll(text).count())
+        val best = counts.maxByOrNull { it.value }!!
+        if (best.value > 0) return best.key
+        return if (Regex("""\b(IVA|NIF|CIF|EUROS?)\b""").containsMatchIn(text.uppercase())) "€" else "$"
+    }
+
+    private val ymd = Regex("""\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b""")
+    private val dmy = Regex("""\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})\b""")
+
+    fun findDate(text: String, currency: String): LocalDate? {
+        ymd.find(text)?.let { m -> date(m.groupValues[1].toInt(), m.groupValues[2].toInt(), m.groupValues[3].toInt())?.let { return it } }
+        val m = dmy.find(text) ?: return null
+        val a = m.groupValues[1].toInt()
+        val b = m.groupValues[2].toInt()
+        var y = m.groupValues[3].toInt()
+        if (y < 100) y += 2000
+        val monthFirst = when {
+            a > 12 -> false
+            b > 12 -> true
+            else -> currency == "$"
+        }
+        return if (monthFirst) date(y, a, b) else date(y, b, a)
+    }
+
+    private fun date(y: Int, m: Int, d: Int): LocalDate? = runCatching { LocalDate.of(y, m, d) }.getOrNull()
+        ?.takeIf { !it.isAfter(today) && it.isAfter(today.minusYears(3)) }
+
+    private fun round2(x: Double) = Math.round(x * 100) / 100.0
+}

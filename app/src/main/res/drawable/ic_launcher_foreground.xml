@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- A receipt with a torn bottom edge -->
+    <path android:fillColor="#F2F3EE" android:pathData="M36,29h36v46l-3,3l-3,-3l-3,3l-3,-3l-3,3l-3,-3l-3,3l-3,-3l-3,3l-3,-3l-3,3l-3,-3z" />
+    <!-- printed lines -->
+    <path android:fillColor="#9A9DA4" android:pathData="M41,36h20v2.4h-20z M41,43h14v2.4h-14z M41,57h18v2.4h-18z M41,64h12v2.4h-12z" />
+    <path android:fillColor="#9A9DA4" android:pathData="M63,43h4v2.4h-4z M63,57h4v2.4h-4z M63,64h4v2.4h-4z" />
+    <!-- the line we spotted, under a highlighter swipe -->
+    <path android:fillColor="#FFE45C" android:pathData="M37.5,48.5l33,-1.2v7.2l-33,1.2z" />
+    <path android:fillColor="#16181D" android:pathData="M41,50.4h16v2.4h-16z M61,50.4h6v2.4h-6z" />
+</vector>

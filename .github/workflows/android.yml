@@ -1,0 +1,59 @@
+name: Android
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["data/market.json", "app/src/main/assets/market.json", "docs/**", "*.md"]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish a GitHub release with the APK (tag, e.g. v1.0.0)"
+        required: false
+      demo:
+        description: "Run the emulator demo with FakeWallet"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Market data (first build only)
+        run: test -f app/src/main/assets/companies.json || node scripts/build-data.mjs
+      - name: Unit tests and APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-configuration-cache testDebugUnitTest assembleRelease -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }}
+          cp app/build/outputs/apk/release/app-release.apk spotted.apk
+          ls -lh spotted.apk
+      - name: Test report
+        if: failure()
+        run: |
+          find app/build/test-results -name "*.xml" -exec grep -l "<failure" {} \; | xargs -r cat | head -200
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spotted-apk
+          path: spotted.apk
+      - name: Release
+        if: ${{ github.event.inputs.release != '' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.release }}
+          name: Spotted ${{ github.event.inputs.release }}
+          files: spotted.apk
+          body: |
+            Spotted for Android (Solana Seeker). Install `spotted.apk`, open it, and tap "Try a sample receipt" if you have no receipt at hand.

@@ -1,0 +1,1055 @@
+{
+ "_doc": "Hand-curated map from things you buy (brands, stores, services, payment networks) to the listed company that earns the money, and its tokenized stock on Solana (xStocks, CoinGecko id). kind: product | store | service | card. Terms are matched as whole words on upper-cased OCR text. A leading ~ marks a weak term (an ordinary word too): it only counts on a product label or in a receipt's header, never on an item line.",
+ "companies": [
+  {
+   "t": "KO",
+   "name": "The Coca-Cola Company",
+   "short": "Coca-Cola",
+   "cg": "coca-cola-xstock",
+   "color": "#E41E2B",
+   "kind": "product",
+   "terms": [
+    "COCA-COLA",
+    "COCA COLA",
+    "COCACOLA",
+    "COKE",
+    "DIET COKE",
+    "COKE ZERO",
+    "CK ZERO",
+    "SPRITE",
+    "FANTA",
+    "DASANI",
+    "SMARTWATER",
+    "SMART WATER",
+    "VITAMINWATER",
+    "VITAMIN WATER",
+    "POWERADE",
+    "MINUTE MAID",
+    "SIMPLY ORANGE",
+    "SIMPLY LEMONADE",
+    "FAIRLIFE",
+    "TOPO CHICO",
+    "COSTA COFFEE",
+    "GOLD PEAK",
+    "FUZE TEA",
+    "FUZETEA",
+    "AQUARIUS",
+    "BODYARMOR",
+    "BODY ARMOR",
+    "CORE POWER",
+    "BARQS",
+    "BARQ'S",
+    "MELLO YELLO",
+    "FRESCA",
+    "~CIEL",
+    "BONAQUA",
+    "INCA KOLA",
+    "THUMS UP",
+    "APPLETISER",
+    "GLACEAU",
+    "SEAGRAMS GINGER"
+   ]
+  },
+  {
+   "t": "PEP",
+   "name": "PepsiCo",
+   "short": "PepsiCo",
+   "cg": "pepsico-xstock",
+   "color": "#004B93",
+   "kind": "product",
+   "terms": [
+    "PEPSI",
+    "DIET PEPSI",
+    "PEPSI MAX",
+    "MOUNTAIN DEW",
+    "MTN DEW",
+    "GATORADE",
+    "LAY'S",
+    "LAYS",
+    "DORITOS",
+    "CHEETOS",
+    "TOSTITOS",
+    "RUFFLES",
+    "FRITOS",
+    "SUNCHIPS",
+    "SUN CHIPS",
+    "SMARTFOOD",
+    "ROLD GOLD",
+    "FUNYUNS",
+    "MISS VICKIE'S",
+    "MISS VICKIES",
+    "~WALKERS",
+    "QUAKER",
+    "CAP'N CRUNCH",
+    "CAPN CRUNCH",
+    "RICE-A-RONI",
+    "AQUAFINA",
+    "~PROPEL",
+    "BUBLY",
+    "SABRA",
+    "ROCKSTAR",
+    "MUSCLE MILK",
+    "~STARRY",
+    "MUG ROOT BEER",
+    "STACY'S",
+    "STACYS",
+    "~SIETE",
+    "POPPI",
+    "POPCORNERS",
+    "POP CORNERS",
+    "KURKURE",
+    "MIRINDA",
+    "~MATADOR",
+    "PEARL MILLING"
+   ]
+  },
+  {
+   "t": "PG",
+   "name": "Procter & Gamble",
+   "short": "P&G",
+   "cg": "procter-gamble-xstock",
+   "color": "#003DA5",
+   "kind": "product",
+   "terms": [
+    "TIDE",
+    "TIDE PODS",
+    "~ARIEL",
+    "~GAIN",
+    "DOWNY",
+    "LENOR",
+    "~BOUNCE",
+    "DREFT",
+    "~CASCADE",
+    "~DAWN",
+    "~FAIRY",
+    "FEBREZE",
+    "MR CLEAN",
+    "MR. CLEAN",
+    "DON LIMPIO",
+    "SWIFFER",
+    "BOUNTY",
+    "CHARMIN",
+    "~PUFFS",
+    "PAMPERS",
+    "LUVS",
+    "~ALWAYS",
+    "TAMPAX",
+    "GILLETTE",
+    "~VENUS",
+    "~BRAUN",
+    "ORAL-B",
+    "ORAL B",
+    "CREST",
+    "HEAD & SHOULDERS",
+    "HEAD&SHOULDERS",
+    "~H&S",
+    "PANTENE",
+    "HERBAL ESSENCES",
+    "~AUSSIE",
+    "OLAY",
+    "SK-II",
+    "OLD SPICE",
+    "~SECRET",
+    "~NATIVE",
+    "~SAFEGUARD",
+    "VICKS",
+    "METAMUCIL",
+    "PEPTO-BISMOL",
+    "PEPTO BISMOL",
+    "NYQUIL",
+    "DAYQUIL",
+    "ZZZQUIL",
+    "PRILOSEC",
+    "AMBI PUR",
+    "MICROBAN"
+   ]
+  },
+  {
+   "t": "WMT",
+   "name": "Walmart",
+   "short": "Walmart",
+   "cg": "walmart-xstock",
+   "color": "#0071CE",
+   "kind": "store",
+   "terms": [
+    "WALMART",
+    "WAL-MART",
+    "WAL MART",
+    "WALMART SUPERCENTER",
+    "SAM'S CLUB",
+    "SAMS CLUB",
+    "GREAT VALUE",
+    "EQUATE",
+    "MARKETSIDE",
+    "MAINSTAYS",
+    "PARENT'S CHOICE",
+    "MEMBER'S MARK",
+    "MEMBERS MARK",
+    "FRESHNESS GUARANTEED",
+    "BETTERGOODS",
+    "FLIPKART",
+    "BODEGA AURRERA",
+    "WALMEX"
+   ]
+  },
+  {
+   "t": "MCD",
+   "name": "McDonald's",
+   "short": "McDonald's",
+   "cg": "mcdonald-s-xstock",
+   "color": "#FFC72C",
+   "kind": "store",
+   "terms": [
+    "MCDONALD'S",
+    "MCDONALDS",
+    "MC DONALDS",
+    "MCDONALD",
+    "BIG MAC",
+    "MCFLURRY",
+    "MCCAFE",
+    "MCCAFÉ",
+    "HAPPY MEAL",
+    "QUARTER POUNDER",
+    "MCNUGGETS",
+    "CHICKEN MCNUGGETS",
+    "MCCHICKEN",
+    "MCMUFFIN",
+    "EGG MCMUFFIN",
+    "MCMENU",
+    "MCMENÚ",
+    "MCPOLLO",
+    "MCAUTO",
+    "MCROYAL"
+   ]
+  },
+  {
+   "t": "HD",
+   "name": "The Home Depot",
+   "short": "Home Depot",
+   "cg": "home-depot-xstock",
+   "color": "#F96302",
+   "kind": "store",
+   "terms": [
+    "HOME DEPOT",
+    "THE HOME DEPOT",
+    "HOMEDEPOT",
+    "~HUSKY",
+    "HDX",
+    "GLACIER BAY",
+    "HAMPTON BAY",
+    "EVERBILT",
+    "LIFEPROOF",
+    "HOME DECORATORS",
+    "STYLEWELL",
+    "~DEFIANT"
+   ]
+  },
+  {
+   "t": "JM",
+   "name": "Jersey Mike's Subs",
+   "short": "Jersey Mike's",
+   "cg": "jersey-mike-s-subs-xstock",
+   "color": "#003F87",
+   "kind": "store",
+   "terms": [
+    "JERSEY MIKE'S",
+    "JERSEY MIKES",
+    "JERSEY MIKE"
+   ]
+  },
+  {
+   "t": "AAPL",
+   "name": "Apple",
+   "short": "Apple",
+   "cg": "apple-xstock",
+   "color": "#1D1D1F",
+   "kind": "service",
+   "terms": [
+    "~APPLE",
+    "APPLE STORE",
+    "APPLE.COM",
+    "APPLE.COM/BILL",
+    "IPHONE",
+    "IPAD",
+    "MACBOOK",
+    "IMAC",
+    "MAC MINI",
+    "AIRPODS",
+    "APPLE WATCH",
+    "APPLE MUSIC",
+    "APPLE TV",
+    "APPLE ONE",
+    "ICLOUD",
+    "APP STORE",
+    "APPLE ARCADE",
+    "APPLECARE",
+    "~BEATS",
+    "ITUNES"
+   ]
+  },
+  {
+   "t": "AMZN",
+   "name": "Amazon",
+   "short": "Amazon",
+   "cg": "amazon-xstock",
+   "color": "#FF9900",
+   "kind": "store",
+   "terms": [
+    "AMAZON",
+    "AMAZON.COM",
+    "AMAZON.ES",
+    "AMAZON.CO.UK",
+    "AMZN",
+    "AMZN MKTP",
+    "AMAZON PRIME",
+    "PRIME VIDEO",
+    "WHOLE FOODS",
+    "WHOLE FOODS MARKET",
+    "WHOLEFDS",
+    "365 BY WHOLE FOODS",
+    "AUDIBLE",
+    "KINDLE",
+    "~RING",
+    "~BLINK",
+    "ZAPPOS",
+    "TWITCH",
+    "IMDB",
+    "~ALEXA",
+    "~FIRE TV",
+    "EERO",
+    "WOOT",
+    "AMAZON FRESH",
+    "AMAZON BASICS",
+    "AMAZONBASICS",
+    "ONE MEDICAL",
+    "PILLPACK",
+    "~AWS"
+   ]
+  },
+  {
+   "t": "GOOGL",
+   "name": "Alphabet",
+   "short": "Google",
+   "cg": "alphabet-xstock",
+   "color": "#4285F4",
+   "kind": "service",
+   "terms": [
+    "GOOGLE",
+    "GOOGLE PLAY",
+    "GOOGLE ONE",
+    "GOOGLE STORE",
+    "YOUTUBE",
+    "YOUTUBE PREMIUM",
+    "YOUTUBE TV",
+    "FITBIT",
+    "~PIXEL",
+    "~NEST",
+    "WAYMO",
+    "GOOGLE FI",
+    "CHROMEBOOK",
+    "GOOGLE WORKSPACE"
+   ]
+  },
+  {
+   "t": "META",
+   "name": "Meta Platforms",
+   "short": "Meta",
+   "cg": "meta-xstock",
+   "color": "#0866FF",
+   "kind": "service",
+   "terms": [
+    "FACEBOOK",
+    "FACEBK",
+    "INSTAGRAM",
+    "WHATSAPP",
+    "~MESSENGER",
+    "META QUEST",
+    "OCULUS",
+    "RAY-BAN META",
+    "~THREADS",
+    "META PLATFORMS"
+   ]
+  },
+  {
+   "t": "MSFT",
+   "name": "Microsoft",
+   "short": "Microsoft",
+   "cg": "microsoft-xstock",
+   "color": "#00A4EF",
+   "kind": "service",
+   "terms": [
+    "MICROSOFT",
+    "MSFT",
+    "XBOX",
+    "GAME PASS",
+    "XBOX GAME PASS",
+    "MICROSOFT 365",
+    "OFFICE 365",
+    "~WINDOWS",
+    "~SURFACE",
+    "LINKEDIN",
+    "BING",
+    "SKYPE",
+    "~OUTLOOK",
+    "ONEDRIVE",
+    "MINECRAFT",
+    "ACTIVISION",
+    "BLIZZARD",
+    "CALL OF DUTY",
+    "CANDY CRUSH",
+    "WORLD OF WARCRAFT",
+    "OVERWATCH",
+    "DIABLO",
+    "BETHESDA",
+    "GITHUB",
+    "COPILOT"
+   ]
+  },
+  {
+   "t": "TSLA",
+   "name": "Tesla",
+   "short": "Tesla",
+   "cg": "tesla-xstock",
+   "color": "#CC0000",
+   "kind": "service",
+   "terms": [
+    "TESLA",
+    "TESLA SUPERCHARGER",
+    "SUPERCHARGER",
+    "CYBERTRUCK",
+    "~MODEL 3",
+    "~MODEL Y",
+    "POWERWALL"
+   ]
+  },
+  {
+   "t": "NFLX",
+   "name": "Netflix",
+   "short": "Netflix",
+   "cg": "netflix-xstock",
+   "color": "#E50914",
+   "kind": "service",
+   "terms": [
+    "NETFLIX",
+    "NETFLIX.COM"
+   ]
+  },
+  {
+   "t": "SPCX",
+   "name": "SpaceX",
+   "short": "SpaceX",
+   "cg": "spacex-xstocks",
+   "color": "#005288",
+   "kind": "service",
+   "terms": [
+    "STARLINK",
+    "SPACEX"
+   ]
+  },
+  {
+   "t": "ANTH",
+   "name": "Anthropic",
+   "short": "Anthropic",
+   "cg": "anthropic-xstock",
+   "color": "#C96442",
+   "kind": "service",
+   "terms": [
+    "ANTHROPIC",
+    "CLAUDE",
+    "CLAUDE.AI"
+   ]
+  },
+  {
+   "t": "UBER",
+   "name": "Uber Technologies",
+   "short": "Uber",
+   "cg": "uber-xstock",
+   "color": "#000000",
+   "kind": "service",
+   "terms": [
+    "UBER",
+    "UBER EATS",
+    "UBEREATS",
+    "UBER TRIP",
+    "UBER ONE",
+    "POSTMATES"
+   ]
+  },
+  {
+   "t": "PYPL",
+   "name": "PayPal",
+   "short": "PayPal",
+   "cg": "paypal-xstock",
+   "color": "#003087",
+   "kind": "card",
+   "terms": [
+    "PAYPAL",
+    "VENMO",
+    "BRAINTREE",
+    "XOOM"
+   ]
+  },
+  {
+   "t": "V",
+   "name": "Visa",
+   "short": "Visa",
+   "cg": "visa-xstock",
+   "color": "#1A1F71",
+   "kind": "card",
+   "terms": [
+    "VISA",
+    "VISA DEBIT",
+    "VISA CREDIT",
+    "VISA ELECTRON"
+   ]
+  },
+  {
+   "t": "MA",
+   "name": "Mastercard",
+   "short": "Mastercard",
+   "cg": "mastercard-xstock",
+   "color": "#EB001B",
+   "kind": "card",
+   "terms": [
+    "MASTERCARD",
+    "MASTER CARD",
+    "~MAESTRO",
+    "DEBIT MASTERCARD"
+   ]
+  },
+  {
+   "t": "JPM",
+   "name": "JPMorgan Chase",
+   "short": "Chase",
+   "cg": "jpmorgan-chase-xstock",
+   "color": "#117ACA",
+   "kind": "card",
+   "terms": [
+    "~CHASE",
+    "JPMORGAN",
+    "J.P. MORGAN",
+    "CHASE SAPPHIRE",
+    "CHASE FREEDOM"
+   ]
+  },
+  {
+   "t": "BAC",
+   "name": "Bank of America",
+   "short": "BofA",
+   "cg": "bank-of-america-xstock",
+   "color": "#E31837",
+   "kind": "card",
+   "terms": [
+    "BANK OF AMERICA",
+    "BANKAMERICARD",
+    "BOFA",
+    "~MERRILL"
+   ]
+  },
+  {
+   "t": "XOM",
+   "name": "Exxon Mobil",
+   "short": "Exxon",
+   "cg": "exxon-mobil-xstock",
+   "color": "#ED1B2D",
+   "kind": "store",
+   "terms": [
+    "EXXON",
+    "EXXONMOBIL",
+    "EXXON MOBIL",
+    "MOBIL",
+    "ESSO",
+    "MOBIL 1"
+   ]
+  },
+  {
+   "t": "CVX",
+   "name": "Chevron",
+   "short": "Chevron",
+   "cg": "chevron-xstock",
+   "color": "#0054A4",
+   "kind": "store",
+   "terms": [
+    "CHEVRON",
+    "TEXACO",
+    "CALTEX",
+    "HAVOLINE",
+    "TECHRON"
+   ]
+  },
+  {
+   "t": "PFE",
+   "name": "Pfizer",
+   "short": "Pfizer",
+   "cg": "pfizer-xstock",
+   "color": "#0093D0",
+   "kind": "product",
+   "terms": [
+    "PFIZER",
+    "PAXLOVID",
+    "COMIRNATY",
+    "PREVNAR",
+    "ELIQUIS"
+   ]
+  },
+  {
+   "t": "JNJ",
+   "name": "Johnson & Johnson",
+   "short": "J&J",
+   "cg": "johnson-johnson-xstock",
+   "color": "#D51900",
+   "kind": "product",
+   "terms": [
+    "JOHNSON & JOHNSON",
+    "JANSSEN",
+    "ACUVUE",
+    "STELARA",
+    "DARZALEX",
+    "TREMFYA"
+   ]
+  },
+  {
+   "t": "ABBV",
+   "name": "AbbVie",
+   "short": "AbbVie",
+   "cg": "abbvie-xstock",
+   "color": "#071D49",
+   "kind": "product",
+   "terms": [
+    "ABBVIE",
+    "BOTOX",
+    "HUMIRA",
+    "SKYRIZI",
+    "RINVOQ",
+    "JUVEDERM",
+    "ALLERGAN"
+   ]
+  },
+  {
+   "t": "LLY",
+   "name": "Eli Lilly",
+   "short": "Lilly",
+   "cg": "eli-lilly-xstock",
+   "color": "#D52B1E",
+   "kind": "product",
+   "terms": [
+    "ELI LILLY",
+    "~LILLY",
+    "MOUNJARO",
+    "ZEPBOUND",
+    "TRULICITY",
+    "HUMALOG",
+    "VERZENIO"
+   ]
+  },
+  {
+   "t": "NVO",
+   "name": "Novo Nordisk",
+   "short": "Novo Nordisk",
+   "cg": "novo-nordisk-xstock",
+   "color": "#001965",
+   "kind": "product",
+   "terms": [
+    "NOVO NORDISK",
+    "OZEMPIC",
+    "WEGOVY",
+    "RYBELSUS",
+    "NOVOLOG",
+    "VICTOZA",
+    "SAXENDA"
+   ]
+  },
+  {
+   "t": "PM",
+   "name": "Philip Morris International",
+   "short": "Philip Morris",
+   "cg": "philip-morris-xstock",
+   "color": "#0D2C6C",
+   "kind": "product",
+   "terms": [
+    "MARLBORO",
+    "PARLIAMENT",
+    "~L&M",
+    "CHESTERFIELD",
+    "IQOS",
+    "TEREA",
+    "HEETS",
+    "ZYN",
+    "BOND STREET",
+    "PHILIP MORRIS"
+   ]
+  },
+  {
+   "t": "CMCSA",
+   "name": "Comcast",
+   "short": "Comcast",
+   "cg": "comcast-xstock",
+   "color": "#6138F5",
+   "kind": "service",
+   "terms": [
+    "COMCAST",
+    "XFINITY",
+    "~NBC",
+    "NBCUNIVERSAL",
+    "PEACOCK",
+    "UNIVERSAL STUDIOS",
+    "UNIVERSAL PICTURES",
+    "EPIC UNIVERSE",
+    "TELEMUNDO",
+    "DREAMWORKS",
+    "~SKY TV"
+   ]
+  },
+  {
+   "t": "MRK",
+   "name": "Merck & Co.",
+   "short": "Merck",
+   "cg": "merck-xstock",
+   "color": "#00857C",
+   "kind": "product",
+   "terms": [
+    "MERCK",
+    "~MSD",
+    "KEYTRUDA",
+    "GARDASIL",
+    "JANUVIA"
+   ]
+  },
+  {
+   "t": "ABT",
+   "name": "Abbott Laboratories",
+   "short": "Abbott",
+   "cg": "abbott-xstock",
+   "color": "#008FC5",
+   "kind": "product",
+   "terms": [
+    "ABBOTT",
+    "ENSURE PLUS",
+    "ENSURE ORIGINAL",
+    "ENSURE MAX",
+    "~ENSURE",
+    "SIMILAC",
+    "PEDIASURE",
+    "PEDIALYTE",
+    "GLUCERNA",
+    "FREESTYLE LIBRE",
+    "BINAXNOW",
+    "~LINGO"
+   ]
+  },
+  {
+   "t": "MDT",
+   "name": "Medtronic",
+   "short": "Medtronic",
+   "cg": "medtronic-xstock",
+   "color": "#004B87",
+   "kind": "product",
+   "terms": [
+    "MEDTRONIC",
+    "MINIMED"
+   ]
+  },
+  {
+   "t": "RBLX",
+   "name": "Roblox",
+   "short": "Roblox",
+   "cg": "roblox-xstock",
+   "color": "#E2231A",
+   "kind": "service",
+   "terms": [
+    "ROBLOX",
+    "ROBUX"
+   ]
+  },
+  {
+   "t": "ADBE",
+   "name": "Adobe",
+   "short": "Adobe",
+   "cg": "adobe-xstock",
+   "color": "#FA0F00",
+   "kind": "service",
+   "terms": [
+    "ADOBE",
+    "PHOTOSHOP",
+    "LIGHTROOM",
+    "ILLUSTRATOR",
+    "ACROBAT",
+    "CREATIVE CLOUD",
+    "PREMIERE PRO",
+    "BEHANCE"
+   ]
+  },
+  {
+   "t": "NVDA",
+   "name": "NVIDIA",
+   "short": "NVIDIA",
+   "cg": "nvidia-xstock",
+   "color": "#76B900",
+   "kind": "product",
+   "terms": [
+    "NVIDIA",
+    "GEFORCE",
+    "GEFORCE NOW",
+    "~RTX"
+   ]
+  },
+  {
+   "t": "AMD",
+   "name": "Advanced Micro Devices",
+   "short": "AMD",
+   "cg": "amd-xstock",
+   "color": "#ED1C24",
+   "kind": "product",
+   "terms": [
+    "~AMD",
+    "RADEON",
+    "RYZEN"
+   ]
+  },
+  {
+   "t": "INTC",
+   "name": "Intel",
+   "short": "Intel",
+   "cg": "intel-xstock",
+   "color": "#0071C5",
+   "kind": "product",
+   "terms": [
+    "INTEL",
+    "INTEL CORE"
+   ]
+  },
+  {
+   "t": "CSCO",
+   "name": "Cisco",
+   "short": "Cisco",
+   "cg": "cisco-xstock",
+   "color": "#049FD9",
+   "kind": "service",
+   "terms": [
+    "CISCO",
+    "WEBEX",
+    "MERAKI",
+    "SPLUNK"
+   ]
+  },
+  {
+   "t": "SNDK",
+   "name": "Sandisk",
+   "short": "Sandisk",
+   "cg": "sandisk-corporation-xstock",
+   "color": "#E01F26",
+   "kind": "product",
+   "terms": [
+    "SANDISK",
+    "SAN DISK"
+   ]
+  },
+  {
+   "t": "MU",
+   "name": "Micron Technology",
+   "short": "Micron",
+   "cg": "micron-technology-xstock",
+   "color": "#0094D9",
+   "kind": "product",
+   "terms": [
+    "~MICRON",
+    "~CRUCIAL"
+   ]
+  },
+  {
+   "t": "CRM",
+   "name": "Salesforce",
+   "short": "Salesforce",
+   "cg": "salesforce-xstock",
+   "color": "#00A1E0",
+   "kind": "service",
+   "terms": [
+    "SALESFORCE",
+    "~SLACK",
+    "TABLEAU"
+   ]
+  },
+  {
+   "t": "ORCL",
+   "name": "Oracle",
+   "short": "Oracle",
+   "cg": "oracle-xstock",
+   "color": "#C74634",
+   "kind": "service",
+   "terms": [
+    "ORACLE",
+    "NETSUITE",
+    "~MICROS"
+   ]
+  },
+  {
+   "t": "IBM",
+   "name": "IBM",
+   "short": "IBM",
+   "cg": "international-business-machines-xstock",
+   "color": "#0F62FE",
+   "kind": "service",
+   "terms": [
+    "IBM",
+    "RED HAT"
+   ]
+  },
+  {
+   "t": "BRK",
+   "name": "Berkshire Hathaway",
+   "short": "Berkshire",
+   "cg": "berkshire-hathaway-xstock",
+   "color": "#000080",
+   "kind": "store",
+   "terms": [
+    "BERKSHIRE HATHAWAY",
+    "GEICO",
+    "DAIRY QUEEN",
+    "DURACELL",
+    "SEE'S CANDIES",
+    "SEES CANDIES",
+    "FRUIT OF THE LOOM",
+    "BROOKS RUNNING",
+    "BENJAMIN MOORE",
+    "PILOT FLYING J",
+    "FLYING J",
+    "NETJETS",
+    "SQUISHMALLOWS",
+    "JAZWARES",
+    "HELZBERG",
+    "NEBRASKA FURNITURE MART"
+   ]
+  },
+  {
+   "t": "SHEIN",
+   "name": "SHEIN",
+   "short": "SHEIN",
+   "cg": "shein-xstock",
+   "color": "#222222",
+   "kind": "store",
+   "terms": [
+    "SHEIN",
+    "SHEIN.COM"
+   ]
+  },
+  {
+   "t": "GME",
+   "name": "GameStop",
+   "short": "GameStop",
+   "cg": "gamestop-xstock",
+   "color": "#E3001B",
+   "kind": "store",
+   "terms": [
+    "GAMESTOP",
+    "GAME STOP"
+   ]
+  },
+  {
+   "t": "HOOD",
+   "name": "Robinhood",
+   "short": "Robinhood",
+   "cg": "robinhood-xstock",
+   "color": "#00C805",
+   "kind": "service",
+   "terms": [
+    "ROBINHOOD"
+   ]
+  },
+  {
+   "t": "COIN",
+   "name": "Coinbase",
+   "short": "Coinbase",
+   "cg": "coinbase-xstock",
+   "color": "#0052FF",
+   "kind": "service",
+   "terms": [
+    "COINBASE"
+   ]
+  },
+  {
+   "t": "UNH",
+   "name": "UnitedHealth Group",
+   "short": "UnitedHealth",
+   "cg": "unitedhealth-xstock",
+   "color": "#002677",
+   "kind": "service",
+   "terms": [
+    "UNITEDHEALTHCARE",
+    "UNITEDHEALTH",
+    "OPTUM",
+    "OPTUM RX"
+   ]
+  },
+  {
+   "t": "AZN",
+   "name": "AstraZeneca",
+   "short": "AstraZeneca",
+   "cg": "astrazeneca-xstock",
+   "color": "#830051",
+   "kind": "product",
+   "terms": [
+    "ASTRAZENECA",
+    "FARXIGA",
+    "FORXIGA",
+    "TAGRISSO",
+    "FLUMIST",
+    "SYMBICORT"
+   ]
+  },
+  {
+   "t": "HON",
+   "name": "Honeywell",
+   "short": "Honeywell",
+   "cg": "honeywell-xstock",
+   "color": "#DC1E35",
+   "kind": "product",
+   "terms": [
+    "HONEYWELL"
+   ]
+  },
+  {
+   "t": "BSPN",
+   "name": "Bending Spoons",
+   "short": "Bending Spoons",
+   "cg": "bending-spoons-xstock",
+   "color": "#111111",
+   "kind": "service",
+   "terms": [
+    "BENDING SPOONS",
+    "EVERNOTE",
+    "VIMEO",
+    "WETRANSFER",
+    "MEETUP",
+    "KOMOOT",
+    "~AOL",
+    "EVENTBRITE",
+    "REMINI",
+    "STREAMYARD",
+    "BRIGHTCOVE"
+   ]
+  },
+  {
+   "t": "GS",
+   "name": "Goldman Sachs",
+   "short": "Goldman",
+   "cg": "goldman-sachs-xstock",
+   "color": "#7399C6",
+   "kind": "card",
+   "terms": [
+    "GOLDMAN SACHS",
+    "~MARCUS"
+   ]
+  },
+  {
+   "t": "OPEN",
+   "name": "Opendoor",
+   "short": "Opendoor",
+   "cg": "open-xstock",
+   "color": "#1C85E8",
+   "kind": "service",
+   "terms": [
+    "OPENDOOR"
+   ]
+  }
+ ]
+}
