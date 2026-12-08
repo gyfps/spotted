@@ -159,7 +159,7 @@ shot('home_empty')
 
 print('sample receipt 1')
 tap('Try a sample receipt')
-need('compan(y|ies) got|No listed company', timeout=150)
+need('paid [0-9]+ listed compan|No listed company', timeout=150)
 shot('result_walmart')
 need('Who got your money')
 for name in ['Coca-Cola', 'PepsiCo', 'P&G', 'Walmart', 'Visa']:
