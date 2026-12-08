@@ -226,6 +226,26 @@ private fun BuySheet(vm: AppViewModel, c: Company, activity: ComponentActivity, 
                         Row { Text("ROUTE", style = Type.Print); Spacer1(); Text(qt.via.ifBlank { "Jupiter" }, style = Type.Print) }
                         Row { Text("PRICE IMPACT", style = Type.Print); Spacer1(); Text(String.format(java.util.Locale.US, "%.2f%%", qt.impactPct), style = Type.Print) }
                         if (s.pay == "SKR") Row { Text("SKR PRICE", style = Type.Print); Spacer1(); Text(price(market.skr), style = Type.Print) }
+                        // Fair-price check: what this route charges per token against CoinGecko's price.
+                        val paidUsd = if (s.pay == "SKR") qt.inAmount / 1e6 * (market.skr ?: 0.0) else qt.inAmount / 1e6
+                        val ref = market.c[c.t]?.coingecko
+                        if (got > 0 && ref != null && ref > 0 && paidUsd > 0) {
+                            val prem = (paidUsd / got / ref - 1) * 100
+                            Spacer(Modifier.height(4.dp)); DottedRule(); Spacer(Modifier.height(4.dp))
+                            Row {
+                                Text("VS COINGECKO", style = Type.PrintStrong); Spacer1()
+                                Text((if (prem >= 0) "+" else "") + String.format(java.util.Locale.US, "%.2f%%", prem), style = Type.PrintStrong,
+                                    color = if (prem > 1.5) Ink.Down else Ink.Up)
+                            }
+                            Text(
+                                when {
+                                    prem > 1.5 -> "This route charges ${String.format(java.util.Locale.US, "%.1f", prem)}% more per ${c.sym} than CoinGecko's price. Try a smaller amount or later."
+                                    prem <= 0 -> "Fair price: at or below CoinGecko's ${price(ref)}."
+                                    else -> "Fair price: within ${String.format(java.util.Locale.US, "%.1f", prem.coerceAtLeast(0.1))}% of CoinGecko's ${price(ref)}."
+                                },
+                                style = Type.Print.copy(fontSize = 10.sp, lineHeight = 14.sp), color = Ink.Faded,
+                            )
+                        }
                     }
                     s.error != null -> Text(s.error, style = Type.Print, color = Ink.Down)
                     else -> Text(" ", style = Type.Print)

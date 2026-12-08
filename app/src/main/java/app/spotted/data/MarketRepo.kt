@@ -76,7 +76,7 @@ class MarketRepo(private val context: Context) {
         if (out.isNotEmpty()) {
             _live.value = out
             val m = _market.value
-            _market.value = m.copy(c = m.c.mapValues { (t, q) -> out[t]?.let { q.copy(p = it) } ?: q })
+            _market.value = m.copy(c = m.c.mapValues { (t, q) -> out[t]?.let { q.copy(p = it, pc = q.pc ?: q.p) } ?: q })
         }
     }
 }

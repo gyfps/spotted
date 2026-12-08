@@ -15,7 +15,11 @@ data class Quote(
     val v: Long = 0,
     val liq: Long = 0,
     val h: List<Double?> = emptyList(),
-)
+    /** CoinGecko's aggregated price, kept when [p] is replaced by a live pool price. */
+    val pc: Double? = null,
+) {
+    val coingecko: Double? get() = pc ?: p
+}
 
 @Serializable
 data class Market(
