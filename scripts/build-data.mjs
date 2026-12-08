@@ -42,7 +42,8 @@ async function get(url, { tries = 6, headers = {} } = {}) {
 const round = (x, sig = 5) => (x == null || !isFinite(x) ? null : Number(x.toPrecision(sig)));
 
 const brands = JSON.parse(await readFile('data/brands.json', 'utf8'));
-const ids = brands.companies.map((c) => c.cg);
+const cands = (c) => (Array.isArray(c.cg) ? c.cg : [c.cg]);
+const ids = [...new Set(brands.companies.flatMap(cands))];
 
 console.log('markets…');
 const markets = await get(`${CG}/coins/markets?vs_currency=usd&ids=${ids.join(',')}&per_page=250&price_change_percentage=24h,7d,30d,1y`);
@@ -55,11 +56,13 @@ const mintOf = Object.fromEntries(list.filter((c) => ids.includes(c.id)).map((c)
 await sleep(PACE);
 
 const companies = [];
+const issuerOf = (id) => (/xstock/.test(id) ? 'xStocks' : /ondo/.test(id) ? 'Ondo Global Markets' : /backpack/.test(id) ? 'Backpack' : 'tokenized');
 for (const c of brands.companies) {
-  const m = byId[c.cg];
-  const mint = mintOf[c.cg];
-  if (!m || !mint) { console.warn(`! skip ${c.t}: ${c.cg} ${m ? 'has no Solana mint' : 'not found'}`); continue; }
-  companies.push({ ...c, mint, img: m.image, sym: m.symbol.toUpperCase().replace(/X$/, 'x') });
+  const id = cands(c).find((i) => byId[i] && mintOf[i]);
+  if (!id) { console.warn(`! skip ${c.t}: none of ${cands(c).join(', ')} is listed with a Solana mint`); continue; }
+  const m = byId[id];
+  const sym = /xstock/.test(id) ? m.symbol.toUpperCase().replace(/X$/, 'x') : m.symbol.toUpperCase();
+  companies.push({ ...c, cg: id, mint: mintOf[id], img: m.image, sym, iss: issuerOf(id) });
 }
 console.log(`${companies.length}/${brands.companies.length} companies resolved`);
 
@@ -74,6 +77,7 @@ for (let i = 0; i < companies.length; i += 30) {
     const a = t.attributes;
     const top = pools[t.relationships?.top_pools?.data?.[0]?.id];
     onchain[a.address] = {
+      dec: Number(a.decimals) || null,
       liq: Number(a.total_reserve_in_usd) || 0, vol: Number(a.volume_usd?.h24) || 0, px: Number(a.price_usd) || null,
       pool: top?.attributes?.address || null, dex: top?.relationships?.dex?.data?.id || null,
     };
@@ -146,7 +150,7 @@ const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 for (const c of companies) {
   try {
     const q = await get(`https://lite-api.jup.ag/swap/v1/quote?inputMint=${USDC}&outputMint=${c.mint}&amount=10000000&slippageBps=100&restrictIntermediateTokens=true`, { tries: 2 });
-    const got = Number(q.outAmount) / 1e8;
+    const got = Number(q.outAmount) / 10 ** (onchain[c.mint]?.dec ?? 8);
     const ref = market.c[c.t]?.p;
     if (got > 0 && ref) market.c[c.t].prem = round((10 / got / ref - 1) * 100, 3);
   } catch (e) { console.warn(`! quote ${c.t}: ${e.message}`); }
@@ -161,5 +165,5 @@ await mkdir(assets, { recursive: true });
 const json = JSON.stringify(market);
 await writeFile('data/market.json', json);
 await writeFile(`${assets}/market.json`, json);
-await writeFile(`${assets}/companies.json`, JSON.stringify({ companies: companies.map(({ t, name, short, cg, color, kind, terms, mint, img, sym }) => ({ t, name, short, cg, color, kind, terms, mint, img, sym })) }));
+await writeFile(`${assets}/companies.json`, JSON.stringify({ companies: companies.map(({ t, name, short, cg, color, kind, terms, mint, img, sym, iss }) => ({ t, name, short, cg, color, kind, terms, mint, img, sym, iss, dec: onchain[mint]?.dec ?? 8 })) }));
 console.log(`wrote market.json (${(json.length / 1024).toFixed(0)} KB) and companies.json`);

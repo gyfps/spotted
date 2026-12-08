@@ -1,5 +1,5 @@
 {
- "_doc": "Hand-curated map from things you buy (brands, stores, services, payment networks) to the listed company that earns the money, and its tokenized stock on Solana (xStocks, CoinGecko id). kind: product | store | service | card. Terms are matched as whole words on upper-cased OCR text. A leading ~ marks a weak term (an ordinary word too): it only counts on a product label or in a receipt's header, never on an item line. A leading ^ marks a spelling that only appears on receipts (abbreviations, URLs): matched, never shown as a brand.",
+ "_doc": "Hand-curated map from things you buy (brands, stores, services, payment networks) to the listed company that earns the money, and its tokenized stock on Solana: an xStock where there is one, else an Ondo Global Markets or Backpack token (cg: CoinGecko id, or candidates tried in order). kind: product | store | service | card. Terms are matched as whole words on upper-cased OCR text. A leading ~ marks a weak term (an ordinary word too): it only counts on a product label or in a receipt's header, never on an item line. A leading ^ marks a spelling that only appears on receipts (abbreviations, URLs): matched, never shown as a brand.",
  "companies": [
   {
    "t": "KO",
@@ -1050,6 +1050,321 @@
    "kind": "service",
    "terms": [
     "OPENDOOR"
+   ]
+  },
+  {
+   "t": "COST",
+   "name": "Costco Wholesale",
+   "short": "Costco",
+   "cg": [
+    "costco-ondo-tokenized-stock",
+    "costco-ondo-tokenized",
+    "costco-wholesale-backpack-securities"
+   ],
+   "color": "#E31837",
+   "kind": "store",
+   "terms": [
+    "COSTCO",
+    "COSTCO WHOLESALE",
+    "^COSTCO WHSE",
+    "KIRKLAND",
+    "KIRKLAND SIGNATURE"
+   ]
+  },
+  {
+   "t": "SBUX",
+   "name": "Starbucks",
+   "short": "Starbucks",
+   "cg": [
+    "starbucks-ondo-tokenized-stock",
+    "starbucks-ondo-tokenized"
+   ],
+   "color": "#00704A",
+   "kind": "store",
+   "terms": [
+    "STARBUCKS",
+    "STARBUCKS COFFEE",
+    "^SBUX",
+    "FRAPPUCCINO"
+   ]
+  },
+  {
+   "t": "NKE",
+   "name": "Nike",
+   "short": "Nike",
+   "cg": [
+    "nike-ondo-tokenized-stock",
+    "nike-ondo-tokenized",
+    "nike-backpack-securities"
+   ],
+   "color": "#111111",
+   "kind": "store",
+   "terms": [
+    "NIKE",
+    "NIKE.COM",
+    "CONVERSE",
+    "AIR MAX",
+    "AIR FORCE 1"
+   ]
+  },
+  {
+   "t": "DIS",
+   "name": "The Walt Disney Company",
+   "short": "Disney",
+   "cg": [
+    "disney-ondo-tokenized-stock",
+    "disney-ondo-tokenized",
+    "walt-disney-ondo-tokenized-stock"
+   ],
+   "color": "#113CCF",
+   "kind": "service",
+   "terms": [
+    "DISNEY",
+    "DISNEY+",
+    "DISNEY PLUS",
+    "HULU",
+    "ESPN",
+    "ESPN+",
+    "PIXAR",
+    "MARVEL",
+    "STAR WARS",
+    "DISNEYLAND",
+    "WALT DISNEY WORLD",
+    "DISNEY STORE"
+   ]
+  },
+  {
+   "t": "CMG",
+   "name": "Chipotle Mexican Grill",
+   "short": "Chipotle",
+   "cg": [
+    "chipotle-ondo-tokenized-stock",
+    "chipotle-ondo-tokenized",
+    "chipotle-mexican-grill-ondo-tokenized-stock"
+   ],
+   "color": "#A81612",
+   "kind": "store",
+   "terms": [
+    "CHIPOTLE",
+    "CHIPOTLE MEXICAN GRILL"
+   ]
+  },
+  {
+   "t": "ABNB",
+   "name": "Airbnb",
+   "short": "Airbnb",
+   "cg": [
+    "airbnb-ondo-tokenized-stock",
+    "airbnb-ondo-tokenized"
+   ],
+   "color": "#FF5A5F",
+   "kind": "service",
+   "terms": [
+    "AIRBNB"
+   ]
+  },
+  {
+   "t": "DASH",
+   "name": "DoorDash",
+   "short": "DoorDash",
+   "cg": [
+    "doordash-ondo-tokenized-stock",
+    "doordash-ondo-tokenized"
+   ],
+   "color": "#FF3008",
+   "kind": "service",
+   "terms": [
+    "DOORDASH",
+    "DASHPASS",
+    "WOLT"
+   ]
+  },
+  {
+   "t": "SPOT",
+   "name": "Spotify Technology",
+   "short": "Spotify",
+   "cg": [
+    "spotify-ondo-tokenized-stock",
+    "spotify-ondo-tokenized",
+    "spotify-technology-ondo-tokenized-stock"
+   ],
+   "color": "#1DB954",
+   "kind": "service",
+   "terms": [
+    "SPOTIFY",
+    "SPOTIFY PREMIUM"
+   ]
+  },
+  {
+   "t": "TM",
+   "name": "Toyota Motor",
+   "short": "Toyota",
+   "cg": [
+    "toyota-ondo-tokenized-stock",
+    "toyota-ondo-tokenized",
+    "toyota-motor-ondo-tokenized-stock"
+   ],
+   "color": "#EB0A1E",
+   "kind": "product",
+   "terms": [
+    "TOYOTA",
+    "LEXUS"
+   ]
+  },
+  {
+   "t": "PDD",
+   "name": "PDD Holdings",
+   "short": "Temu (PDD)",
+   "cg": [
+    "pdd-holdings-ondo-tokenized-stock",
+    "pdd-holdings-ondo-tokenized"
+   ],
+   "color": "#FB7701",
+   "kind": "store",
+   "terms": [
+    "TEMU",
+    "PINDUODUO",
+    "PDD"
+   ]
+  },
+  {
+   "t": "BABA",
+   "name": "Alibaba Group",
+   "short": "Alibaba",
+   "cg": [
+    "alibaba-ondo-tokenized-stock",
+    "alibaba-ondo-tokenized",
+    "alibaba-group-holding-backpack-securities"
+   ],
+   "color": "#FF6A00",
+   "kind": "store",
+   "terms": [
+    "ALIBABA",
+    "ALIEXPRESS",
+    "TAOBAO",
+    "TMALL"
+   ]
+  },
+  {
+   "t": "JD",
+   "name": "JD.com",
+   "short": "JD.com",
+   "cg": [
+    "jd-com-ondo-tokenized-stock",
+    "jd-com-ondo-tokenized"
+   ],
+   "color": "#E1251B",
+   "kind": "store",
+   "terms": [
+    "JD.COM",
+    "JINGDONG"
+   ]
+  },
+  {
+   "t": "WEN",
+   "name": "The Wendy's Company",
+   "short": "Wendy's",
+   "cg": [
+    "the-wendy-s-company-backpack-securities"
+   ],
+   "color": "#E2203D",
+   "kind": "store",
+   "terms": [
+    "WENDY'S",
+    "WENDYS",
+    "FROSTY",
+    "BACONATOR"
+   ]
+  },
+  {
+   "t": "LULU",
+   "name": "Lululemon Athletica",
+   "short": "Lululemon",
+   "cg": [
+    "lululemon-athletica-inc-backpack-securities"
+   ],
+   "color": "#D22030",
+   "kind": "store",
+   "terms": [
+    "LULULEMON"
+   ]
+  },
+  {
+   "t": "DNUT",
+   "name": "Krispy Kreme",
+   "short": "Krispy Kreme",
+   "cg": [
+    "krispy-kreme-inc-common-stock-backpack-securities"
+   ],
+   "color": "#00703C",
+   "kind": "store",
+   "terms": [
+    "KRISPY KREME"
+   ]
+  },
+  {
+   "t": "TTWO",
+   "name": "Take-Two Interactive",
+   "short": "Take-Two",
+   "cg": [
+    "take-two-interactive-software-backpack-securities"
+   ],
+   "color": "#000000",
+   "kind": "product",
+   "terms": [
+    "TAKE-TWO",
+    "TAKE TWO",
+    "ROCKSTAR GAMES",
+    "GRAND THEFT AUTO",
+    "GTA",
+    "NBA 2K",
+    "ZYNGA",
+    "BORDERLANDS"
+   ]
+  },
+  {
+   "t": "AXP",
+   "name": "American Express",
+   "short": "Amex",
+   "cg": [
+    "american-express-ondo-tokenized-stock",
+    "american-express-ondo-tokenized"
+   ],
+   "color": "#2E77BC",
+   "kind": "card",
+   "terms": [
+    "AMERICAN EXPRESS",
+    "AMEX"
+   ]
+  },
+  {
+   "t": "WFC",
+   "name": "Wells Fargo",
+   "short": "Wells Fargo",
+   "cg": [
+    "wells-fargo-ondo-tokenized-stock",
+    "wells-fargo-ondo-tokenized"
+   ],
+   "color": "#D71E28",
+   "kind": "card",
+   "terms": [
+    "WELLS FARGO"
+   ]
+  },
+  {
+   "t": "SHOP",
+   "name": "Shopify",
+   "short": "Shopify",
+   "cg": [
+    "shopify-ondo-tokenized-stock",
+    "shopify-ondo-tokenized",
+    "shopify-backpack-securities"
+   ],
+   "color": "#95BF47",
+   "kind": "service",
+   "terms": [
+    "SHOPIFY",
+    "SHOP PAY"
    ]
   }
  ]

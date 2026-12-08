@@ -166,7 +166,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** xStocks the connected wallet really holds: ticker -> amount of tokens. */
+    /** Tokenized stocks the connected wallet really holds: ticker -> amount of tokens. */
     fun holdings(w: Wallet): Map<String, Double> =
         catalog.companies.mapNotNull { c -> w.balances[c.mint]?.takeIf { it > 0 }?.let { c.t to it } }.toMap()
 
@@ -366,7 +366,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val sig = signAndSend(host, tx)
             _buy.update { it?.copy(step = "Confirming on Solana") }
             val ok = awaitConfirmed(sig)
-            store.addBuy(Buy(sig, b.t, b.usd, b.pay, System.currentTimeMillis(), q.outAmount / 1e8))
+            store.addBuy(Buy(sig, b.t, b.usd, b.pay, System.currentTimeMillis(), q.outAmount / (catalog.byTicker[b.t]?.unit ?: 1e8)))
             _buy.update { it?.copy(step = null, sig = sig, confirmed = ok) }
             loadBalances(user)
         } catch (e: SeekerConnectException) {

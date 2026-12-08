@@ -1,6 +1,6 @@
 package app.spotted.core
 
-/** Subscriptions people pay every month to companies that have an xStock. Typical US prices, editable in the app. */
+/** Subscriptions people pay every month to companies with a tokenized stock on Solana. Typical US prices, editable in the app. */
 data class SubPreset(val name: String, val t: String, val monthly: Double)
 
 val SUBSCRIPTIONS = listOf(
@@ -25,4 +25,10 @@ val SUBSCRIPTIONS = listOf(
     SubPreset("Tesla Connectivity", "TSLA", 9.99),
     SubPreset("Robinhood Gold", "HOOD", 5.00),
     SubPreset("Coinbase One", "COIN", 29.99),
+    SubPreset("Spotify Premium", "SPOT", 11.99),
+    SubPreset("Disney+", "DIS", 15.99),
+    SubPreset("Hulu", "DIS", 9.99),
+    SubPreset("DashPass", "DASH", 9.99),
+    SubPreset("Costco membership", "COST", 5.42),
+    SubPreset("Shopify", "SHOP", 39.00),
 )

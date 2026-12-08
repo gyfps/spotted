@@ -16,7 +16,13 @@ data class Company(
     val mint: String,
     val img: String? = null,
     val sym: String,
+    /** Who tokenized it on Solana: xStocks (Backed), Ondo Global Markets or Backpack. */
+    val iss: String = "xStocks",
+    /** Token decimals on Solana. */
+    val dec: Int = 8,
 ) {
+    val unit: Double get() = Math.pow(10.0, dec.toDouble())
+
     /** A few of its brands, for display ("Sprite, Fanta, Powerade…"). */
     fun brandNames(max: Int = 12): List<String> = terms.asSequence()
         .filter { !it.startsWith("~") && !it.startsWith("^") }

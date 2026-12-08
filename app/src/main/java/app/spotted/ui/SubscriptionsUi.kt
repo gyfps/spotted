@@ -74,7 +74,7 @@ fun AddSubscriptionSheet(vm: AppViewModel, onClose: () -> Unit) {
             Text("Money you pay every month, to a company you could own a slice of.", style = Type.Small, color = Ink.Faded)
             Spacer(Modifier.height(16.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (sp in SUBSCRIPTIONS) Chip(sp.name, pick == sp, {
+                for (sp in SUBSCRIPTIONS.filter { vm.catalog.byTicker[it.t] != null }) Chip(sp.name, pick == sp, {
                     pick = sp
                     price = String.format(java.util.Locale.US, "%.2f", sp.monthly)
                 })

@@ -68,7 +68,7 @@ fun CompanyScreen(vm: AppViewModel, t: String, activity: ComponentActivity) {
                 Spacer(Modifier.width(14.dp))
                 Column {
                     Text(c.name, style = Type.Title.copy(fontSize = 24.sp, lineHeight = 28.sp))
-                    Text("${c.sym} · ${c.short} stock, tokenized on Solana", style = Type.Small, color = Ink.Faded)
+                    Text("${c.sym} · ${c.short} stock, tokenized on Solana by ${c.iss}", style = Type.Small, color = Ink.Faded)
                 }
             }
             Spacer(Modifier.height(18.dp))
@@ -127,7 +127,7 @@ fun CompanyScreen(vm: AppViewModel, t: String, activity: ComponentActivity) {
 
             SectionTitle("Market")
             Row(Modifier.fillMaxWidth()) {
-                Stat("xStock market cap", if ((q?.mc ?: 0L) > 0L) compact(q!!.mc.toDouble()) else "–", Modifier.weight(1f))
+                Stat("Token market cap", if ((q?.mc ?: 0L) > 0L) compact(q!!.mc.toDouble()) else "–", Modifier.weight(1f))
                 Stat("Volume 24h", if ((q?.v ?: 0L) > 0L) compact(q!!.v.toDouble()) else "–", Modifier.weight(1f))
             }
             Spacer(Modifier.height(12.dp))
@@ -144,7 +144,7 @@ fun CompanyScreen(vm: AppViewModel, t: String, activity: ComponentActivity) {
                     Stat("Trades most on", q.dex?.let { prettyDex(it) } ?: "–", Modifier.weight(1f))
                     Column(Modifier.weight(1f)) {
                         Text("A \$10 buy vs CoinGecko", style = Type.Small, color = Ink.Faded)
-                        market.fair?.median?.let { med -> Text("all xStocks: ${String.format(java.util.Locale.US, "%+.1f%%", med)} median", style = Type.Small.copy(fontSize = 11.sp), color = Ink.Faded) }
+                        market.fair?.median?.let { med -> Text("all tokens: ${String.format(java.util.Locale.US, "%+.1f%%", med)} median", style = Type.Small.copy(fontSize = 11.sp), color = Ink.Faded) }
                         val pr = q.prem
                         Text(if (pr == null) "–" else (if (pr >= 0) "+" else "") + String.format(java.util.Locale.US, "%.2f%%", pr), style = Type.BodyStrong, color = if ((pr ?: 0.0) > 5) Ink.Down else Ink.Ink)
                     }
@@ -239,7 +239,7 @@ private fun BuySheet(vm: AppViewModel, c: Company, activity: ComponentActivity, 
                 when {
                     s.quoting && qt == null -> Text("Finding the best route…", style = Type.Print)
                     qt != null -> {
-                        val got = qt.outAmount / 1e8
+                        val got = qt.outAmount / c.unit
                         Row { Text("YOU PAY", style = Type.Print); Spacer1(); Text(if (s.pay == "SKR") "${tokens(qt.inAmount / 1e6)} SKR" else money(qt.inAmount / 1e6), style = Type.PrintStrong) }
                         Row { Text("YOU GET", style = Type.Print); Spacer1(); Text("≈ ${tokens(got)} ${c.sym}", style = Type.PrintStrong) }
                         Row { Text("ROUTE", style = Type.Print); Spacer1(); Text(qt.via.ifBlank { "Jupiter" }, style = Type.Print) }
@@ -259,7 +259,7 @@ private fun BuySheet(vm: AppViewModel, c: Company, activity: ComponentActivity, 
                             Text(
                                 when {
                                     prem > 5 -> "This route charges ${String.format(java.util.Locale.US, "%.1f", prem)}% more per ${c.sym} than CoinGecko's price. Try a smaller amount or later."
-                                    prem > 1.5 -> "${String.format(java.util.Locale.US, "%.1f", prem)}% over CoinGecko's ${price(ref)}: about what xStock pools on Solana charge today"
+                                    prem > 1.5 -> "${String.format(java.util.Locale.US, "%.1f", prem)}% over CoinGecko's ${price(ref)}: about what tokenized-stock pools on Solana charge today"
                                     prem <= 0 -> "Fair price: at or below CoinGecko's ${price(ref)}."
                                     else -> "Fair price: within ${String.format(java.util.Locale.US, "%.1f", prem.coerceAtLeast(0.1))}% of CoinGecko's ${price(ref)}."
                                 },
@@ -286,7 +286,7 @@ private fun BuySheet(vm: AppViewModel, c: Company, activity: ComponentActivity, 
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                "Swapped through Jupiter and signed in your wallet. xStocks are tokenized shares issued by Backed and are not offered to US persons. Prices move; this is not investment advice.",
+                "Swapped through Jupiter and signed in your wallet. ${c.sym} is a tokenized share issued by ${if (c.iss == "xStocks") "Backed (xStocks)" else c.iss}, not offered to US persons. Prices move; this is not investment advice.",
                 style = Type.Small.copy(fontSize = 11.sp, lineHeight = 15.sp), color = Ink.Faded,
             )
         }
