@@ -151,6 +151,8 @@ def install_and_record():
     adb('install', '-r', '-g', WALLET)
     adb('install', '-r', '-g', APK)
     adb('shell', 'settings', 'put', 'global', 'window_animation_scale', '0.5')
+    # The emulator's launcher stalls on CI machines; don't let its "isn't responding" dialog cover the app.
+    adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1', check=False)
     T0 = time.time()
     threading.Thread(target=recorder, daemon=True).start()
     time.sleep(1)

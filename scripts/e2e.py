@@ -163,7 +163,7 @@ try:
     time.sleep(3)
     shot('photo_picker')
     tap('^Photo', timeout=12)
-    need('Spotted |Who makes it', timeout=150)
+    need('is made by|Spotted ', timeout=150)
     shot('product_result')
     back()
 except SystemExit as e:

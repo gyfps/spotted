@@ -13,6 +13,13 @@
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
+// A local .env (see .env.example) is read if present.
+try {
+  for (const line of (await readFile('.env', 'utf8')).split('\n')) {
+    const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/);
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
+  }
+} catch {}
 const KEY = process.env.COINGECKO_API_KEY || '';
 const CG = KEY ? 'https://pro-api.coingecko.com/api/v3' : 'https://api.coingecko.com/api/v3';
 const GT = 'https://api.geckoterminal.com/api/v2';
