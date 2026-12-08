@@ -46,14 +46,17 @@ Spending is gone the moment you pay. The same money as stock would have been $27
 5. **Spot products, too.** Point at a barcode or a brand on a label: *"Doritos is made by PepsiCo."*
 6. **Keep it on your home screen.** A widget with your shadow portfolio, and a Sunday digest: *"This week: $84 to 6 companies. As their stock instead: +$1.20."*
 
-## Why it's built for Seeker
+## How Solana Mobile is used
 
-- **Camera-first, phone-only:** a receipt is a paper thing you hold next to your phone. ML Kit reads it offline, on the device.
-- **Seeker Connect / Mobile Wallet Adapter:** connect and sign with the Seeker's Seed Vault wallet (or any MWA wallet). No keys in the app.
-- **SKR as a way to pay:** quote and buy any company's xStock with SKR, routed by Jupiter.
-- **Android-native surfaces:** home-screen widget (Glance), weekly notification (WorkManager), and the system share sheet ("Scan with Spotted" on any image).
+- **Started from Solana Mobile's Kotlin Compose Minimal template** (`npx solana-mobile@latest create`): same Gradle, AGP, Kotlin and Compose setup, and its Seeker Connect wiring. Everything else in the app is new, built from 1 Dec 2026.
+- **Seeker Connect / Mobile Wallet Adapter** ([`AppViewModel.kt`](app/src/main/java/app/spotted/AppViewModel.kt)): connect, restore the session, and `signAndSendTransactions` for the Jupiter swap (falling back to sign-then-send for wallets that only sign). Mainnet. No keys in the app. The identity is verified with [Digital Asset Links](https://gyfps.github.io/.well-known/assetlinks.json).
+- **SKR:** every company can be bought with SKR, quoted by Jupiter and priced with CoinGecko's SKR price.
+- **Seeker Genesis Token:** if the connected wallet holds one (checked onchain: mint authority, metadata pointer and token group, as in Solana Mobile's docs), the app shows a Seeker badge and pays with SKR by default.
+- **Token-2022 balances:** xStocks are Token-2022 mints; the app reads both token programs to show what you really own.
+- **Phone-only surfaces:** camera and on-device OCR, the system share sheet ("Scan with Spotted" on any image), a home-screen widget (Glance) and a Sunday notification (WorkManager).
+- **dApp Store ready:** listing, icon, banner and screenshots in [`dapp-store/`](dapp-store), privacy and terms pages on the [site](https://gyfps.github.io/spotted).
 
-## How CoinGecko data is used
+## How the CoinGecko API is used
 
 | Data | Endpoint | Where |
 |---|---|---|
