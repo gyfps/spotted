@@ -9,7 +9,12 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   body{margin:0;background:#F2F3EE;color:#16181D;font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-  main{max-width:720px;margin:0 auto;padding:48px 22px 80px}
+  main{max-width:760px;margin:0 auto;padding:48px 22px 80px}
+  .wide{max-width:1180px;margin:40px auto 0;padding:0 22px}
+  .wide img,.wide video{width:100%;height:auto;border-radius:14px;display:block}
+  h2{font-size:28px;letter-spacing:-.02em;margin:56px 0 8px}
+  ol{padding-left:1.2em}li{margin:.5em 0;max-width:62ch;color:#3b3e46}li b{color:#16181D}
+  footer a{color:#16181D}
   h1{font-size:clamp(40px,8vw,64px);line-height:1.02;letter-spacing:-.03em;margin:.2em 0 .4em}
   .mark{background:linear-gradient(transparent 12%,#FFE45C 12%,#FFE45C 88%,transparent 88%);padding:0 .12em}
   p{max-width:60ch;color:#3b3e46}
@@ -25,7 +30,21 @@
   <p>Spotted reads a receipt on your phone, finds the listed companies behind what you bought, shows what that money would be worth if you had bought their stock instead, and lets you own a slice of them on Solana in one tap.</p>
   <a class="btn" href="https://github.com/gyfps/spotted/releases/latest/download/spotted.apk">Download for Android</a>
   <a class="btn light" href="https://github.com/gyfps/spotted">Source on GitHub</a>
-  <footer>Built for Solana Seeker. Market data: CoinGecko API. Swaps: Jupiter. Tokenized stocks: xStocks.</footer>
+</main>
+<div class="wide"><img src="screens.png" alt="Spotted: the reprinted receipt, the shadow portfolio, a company, the buy sheet and a spotted product"></div>
+<main>
+  <h2>How it works</h2>
+  <ol>
+    <li><b>Scan a receipt</b>, share a screenshot of an e-mailed one, or try a sample. Text is read on the phone and never uploaded.</li>
+    <li><b>See who got your money</b>: the store, the brands on each line (Coke Zero → Coca-Cola, Tide → P&amp;G, Ozempic → Novo Nordisk) and the card network.</li>
+    <li><b>Watch your shadow portfolio</b>: every dollar bought, on paper, as that company's stock at the close of the day you spent it, priced today.</li>
+    <li><b>Own a slice</b>: the company's tokenized stock (xStocks) in USDC or SKR, quoted by Jupiter, checked against CoinGecko's price, signed in your Seeker wallet.</li>
+  </ol>
+  <h2>Demo</h2>
+</main>
+<div class="wide"><video src="demo.mp4" controls preload="metadata" playsinline poster="screens.png"></video></div>
+<main>
+  <footer>Built for Solana Seeker. Data provided by <a href="https://www.coingecko.com/en/api">CoinGecko</a>. Swaps: Jupiter. Tokenized stocks: xStocks. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer>
 </main>
 </body>
 </html>
