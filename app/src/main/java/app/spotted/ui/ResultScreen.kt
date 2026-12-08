@@ -109,6 +109,10 @@ fun ResultScreen(vm: AppViewModel, id: String) {
             }
         }
 
+        if (scan.rows.isNotEmpty() && scan.kind == "receipt") {
+            Spacer(Modifier.height(22.dp))
+            Slip(scan.rows, vm, scan.id)
+        }
         if (scan.hits.isNotEmpty() && scan.kind == "receipt") {
             SectionTitle(if (paid.isNotEmpty()) "Who got your money" else "Who makes it")
             for (h in scan.hits) HitRow(vm, h, cur)
@@ -120,10 +124,6 @@ fun ResultScreen(vm: AppViewModel, id: String) {
             }
         }
 
-        if (scan.rows.isNotEmpty() && scan.kind == "receipt") {
-            SectionTitle("Your receipt, re-printed")
-            Slip(scan.rows, vm, scan.id)
-        }
         Spacer(Modifier.height(40.dp))
     }
 }

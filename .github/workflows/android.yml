@@ -10,7 +10,7 @@ on:
         description: "Publish a GitHub release with the APK (tag, e.g. v1.0.0)"
         required: false
       demo:
-        description: "Run the emulator demo with FakeWallet"
+        description: "Record the demo walkthrough on the emulator"
         type: boolean
         default: false
 
@@ -61,7 +61,7 @@ jobs:
 
   emulator:
     needs: build
-    if: ${{ github.event.inputs.demo == 'true' || contains(github.event.head_commit.message, '[e2e]') }}
+    if: ${{ contains(github.event.head_commit.message, '[e2e]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -103,3 +103,48 @@ jobs:
           git init -q -b e2e && git add -A
           git -c user.name=spotted-bot -c user.email=spotted-bot@users.noreply.github.com commit -qm "e2e run ${{ github.run_id }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" e2e
+
+  demo:
+    needs: build
+    if: ${{ github.event.inputs.demo == 'true' || contains(github.event.head_commit.message, '[demo]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: spotted-apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: FakeWallet (Solana Mobile's test wallet)
+        run: curl -fsSL --retry 3 -o fakewallet.apk https://github.com/solana-mobile/mobile-wallet-adapter/releases/download/v2.2.1/fakewallet-v1-debug.apk
+      - name: Run on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene
+          disable-animations: false
+          script: |
+            mkdir -p out
+            adb shell settings put system screen_off_timeout 1800000
+            python3 scripts/demo.py spotted.apk fakewallet.apk out ; echo $? > out/exit_code
+            adb logcat -d -s Spotted:* AndroidRuntime:E > out/logcat.txt || true
+            test "$(cat out/exit_code)" = "0"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: demo-run
+          path: out/
+      - name: Publish run to the e2e branch
+        if: always()
+        run: |
+          cd out
+          git init -q -b demo && git add -A
+          git -c user.name=spotted-bot -c user.email=spotted-bot@users.noreply.github.com commit -qm "demo run ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" demo
