@@ -9,6 +9,10 @@ on:
       release:
         description: "Publish a GitHub release with the APK (tag, e.g. v1.0.0)"
         required: false
+      e2e:
+        description: "Run the end-to-end test on the emulator"
+        type: boolean
+        default: false
       demo:
         description: "Record the demo walkthrough on the emulator"
         type: boolean
@@ -65,7 +69,7 @@ jobs:
 
   emulator:
     needs: build
-    if: ${{ contains(github.event.head_commit.message, '[e2e]') }}
+    if: ${{ github.event.inputs.e2e == 'true' || contains(github.event.head_commit.message, '[e2e]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
