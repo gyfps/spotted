@@ -92,8 +92,8 @@ class MainActivity : ComponentActivity() {
                                     Modifier.background(Ink.Paper, androidx.compose.foundation.shape.RoundedCornerShape(18.dp)).padding(28.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
-                                    CircularProgressIndicator(color = Ink.Ink, strokeWidth = 3.dp, modifier = Modifier.size(34.dp))
-                                    Spacer(Modifier.height(14.dp))
+                                    app.spotted.ui.Printing()
+                                    Spacer(Modifier.height(18.dp))
                                     Text(msg, style = Type.BodyStrong, modifier = Modifier.marker())
                                     Text("On this phone. Nothing is uploaded.", style = Type.Small, color = Ink.Faded)
                                 }

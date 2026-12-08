@@ -1,5 +1,8 @@
 package app.spotted.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -36,6 +40,7 @@ import app.spotted.AppViewModel
 import app.spotted.Screen
 import app.spotted.core.Hit
 import app.spotted.core.Shadow
+import kotlinx.coroutines.delay
 
 @Composable
 fun ResultScreen(vm: AppViewModel, id: String) {
@@ -77,15 +82,34 @@ fun ResultScreen(vm: AppViewModel, id: String) {
                 }
             }
         } else {
+            val h = scan.hits.firstOrNull()
+            val c = h?.let { vm.catalog.byTicker[it.t] }
             Text(buildAnnotatedString {
-                append("Spotted ")
-                withStyle(SpanStyle(background = Ink.Marker)) { append(scan.title) }
+                h?.labels?.firstOrNull()?.takeIf { it.isNotBlank() }?.let { append("$it is made by ") } ?: append("Spotted ")
+                withStyle(SpanStyle(background = Ink.Marker)) { append(c?.name ?: scan.title) }
                 append(".")
             }, style = Type.Title)
-            Text(scan.hits.firstOrNull()?.labels?.firstOrNull().orEmpty(), style = Type.Body, color = Ink.Faded)
+            if (c != null) {
+                val q = market.c[c.t]
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("${c.sym} ${price(market.price(c.t))} ", style = Type.BodyStrong)
+                    Delta(q?.ch, style = Type.BodyStrong)
+                    Text(" today", style = Type.Body, color = Ink.Faded)
+                    q?.h?.let { hist -> hist.firstOrNull { it != null }?.let { first -> market.price(c.t)?.let { now ->
+                        Text("  ·  ", style = Type.Body, color = Ink.Faded)
+                        Delta((now / first - 1) * 100, style = Type.BodyStrong)
+                        Text(" in a year", style = Type.Body, color = Ink.Faded)
+                    } } }
+                }
+                Spacer(Modifier.height(18.dp))
+                InkButton("Own a slice of ${c.short}", { vm.go(Screen.CompanyPage(c.t)); vm.openBuy(c.t, 5.0) }, Modifier.fillMaxWidth())
+                SectionTitle("Also ${c.short}")
+                Text(c.brandNames(14).joinToString(" · "), style = Type.Body, color = Ink.Faded)
+            }
         }
 
-        if (scan.hits.isNotEmpty()) {
+        if (scan.hits.isNotEmpty() && scan.kind == "receipt") {
             SectionTitle(if (paid.isNotEmpty()) "Who got your money" else "Who makes it")
             for (h in scan.hits) HitRow(vm, h, cur)
             if (scan.unmatched > 0.005) {
@@ -98,7 +122,7 @@ fun ResultScreen(vm: AppViewModel, id: String) {
 
         if (scan.rows.isNotEmpty() && scan.kind == "receipt") {
             SectionTitle("Your receipt, re-printed")
-            Slip(scan.rows, vm)
+            Slip(scan.rows, vm, scan.id)
         }
         Spacer(Modifier.height(40.dp))
     }
@@ -128,8 +152,17 @@ private fun HitRow(vm: AppViewModel, h: Hit, cur: String) {
 
 /** The receipt as we read it, with what we spotted marked. */
 @Composable
-private fun Slip(rows: List<app.spotted.core.Row>, vm: AppViewModel) {
+private fun Slip(rows: List<app.spotted.core.Row>, vm: AppViewModel, key: String) {
     val firstPriced = rows.indexOfFirst { it.amount != null }.let { if (it < 0) rows.size else it }
+    // The one moment of motion: the highlighter runs down the receipt, line by line.
+    val marked = rows.mapIndexedNotNull { i, r -> if (r.t != null && r.role != "card") i else null }
+    val order = marked.withIndex().associate { (k, i) -> i to k }
+    val still = reducedMotion()
+    val pen = remember(key) { Animatable(if (still) marked.size.toFloat() else 0f) }
+    LaunchedEffect(key) {
+        if (!still) { delay(250); pen.animateTo(marked.size.toFloat(), tween(durationMillis = 260 * marked.size.coerceAtLeast(1), easing = LinearEasing)) }
+    }
+    fun progress(i: Int): () -> Float = { pen.value - (order[i] ?: 0) }
     Column(
         Modifier.fillMaxWidth().clip(TornEdge()).background(Ink.Slip)
             .padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 30.dp),
@@ -141,7 +174,7 @@ private fun Slip(rows: List<app.spotted.core.Row>, vm: AppViewModel) {
                 // The store's name as we know it, even if the printer smudged it.
                 val name = if (r.role == "store" && i < 3) vm.catalog.byTicker[r.t]?.short?.uppercase() ?: r.text else r.text
                 Box(Modifier.fillMaxWidth().padding(vertical = 1.dp), contentAlignment = Alignment.Center) {
-                    Text(name, style = if (sym != null) Type.PrintStrong else Type.Print, textAlign = TextAlign.Center, modifier = Modifier.marker(on = sym != null))
+                    Text(name, style = if (sym != null) Type.PrintStrong else Type.Print, textAlign = TextAlign.Center, modifier = Modifier.marker(on = sym != null, progress = progress(i)))
                 }
                 return@forEachIndexed
             }
@@ -149,7 +182,7 @@ private fun Slip(rows: List<app.spotted.core.Row>, vm: AppViewModel) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         r.label.ifBlank { r.text }, style = Type.Print, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false).marker(on = sym != null && r.role != "card", color = if (r.role == "store") Ink.MarkerSoft else Ink.Marker),
+                        modifier = Modifier.weight(1f, fill = false).marker(on = sym != null && r.role != "card", color = if (r.role == "store") Ink.MarkerSoft else Ink.Marker, progress = progress(i)),
                     )
                     if (sym != null) Tag(sym, Modifier.padding(start = 8.dp), bg = if (r.role == "card") Ink.Faded else Ink.Ink)
                 }

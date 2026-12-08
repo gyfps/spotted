@@ -224,7 +224,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun spotProduct(label: String, barcode: String?): LiveSpot? {
         if (barcode != null) OpenFoodFacts.lookup(barcode)?.let { p ->
             catalog.match(p.text, allowWeak = true).firstOrNull()?.let { m ->
-                return LiveSpot(m.company, listOfNotNull(p.brands ?: p.name, p.owner).distinct().joinToString(" · "))
+                return LiveSpot(m.company, p.brands?.split(',')?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() } ?: p.name ?: m.company.short)
             }
         }
         val m = catalog.match(label, allowWeak = true).firstOrNull { it.company.kind != "card" } ?: return null

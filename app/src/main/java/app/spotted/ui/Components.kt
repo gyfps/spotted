@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,14 +63,25 @@ class TornEdge(private val tooth: Dp = 7.dp, private val top: Boolean = false) :
 }
 
 /** The highlighter swipe we draw behind things we spotted. Slightly off-axis, like a real marker. */
-fun Modifier.marker(color: Color = Ink.Marker, on: Boolean = true): Modifier = if (!on) this else drawBehind {
+fun Modifier.marker(color: Color = Ink.Marker, on: Boolean = true, progress: () -> Float = { 1f }): Modifier = if (!on) this else drawBehind {
+    val p = progress().coerceIn(0f, 1f)
+    if (p <= 0f) return@drawBehind
     val inset = size.height * 0.12f
     drawRoundRect(
         color = color,
         topLeft = Offset(-4.dp.toPx(), inset),
-        size = Size(size.width + 8.dp.toPx(), size.height - inset * 1.4f),
+        size = Size((size.width + 8.dp.toPx()) * p, size.height - inset * 1.4f),
         cornerRadius = CornerRadius(3.dp.toPx()),
     )
+}
+
+/** True when the user has turned animations off. */
+@Composable
+fun reducedMotion(): Boolean {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    return androidx.compose.runtime.remember {
+        android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }
 }
 
 @Composable
@@ -178,5 +191,34 @@ fun RowScope.Spacer1() = androidx.compose.foundation.layout.Spacer(Modifier.weig
 fun Tag(text: String, modifier: Modifier = Modifier, bg: Color = Ink.Ink, fg: Color = Ink.Paper) {
     Box(modifier.clip(RoundedCornerShape(4.dp)).background(bg).padding(horizontal = 5.dp, vertical = 1.dp)) {
         Text(text, style = Type.Print.copy(fontSize = 10.sp, lineHeight = 14.sp), color = fg)
+    }
+}
+
+
+/** Shown while a receipt is being read: a slip whose lines get highlighted, over and over. */
+@Composable
+fun Printing(modifier: Modifier = Modifier) {
+    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "printing")
+    val pen by t.animateFloat(
+        initialValue = 0f, targetValue = 5f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(1800, easing = androidx.compose.animation.core.LinearEasing),
+        ),
+        label = "pen",
+    )
+    val widths = listOf(0.7f, 0.5f, 0.8f, 0.45f, 0.62f)
+    androidx.compose.foundation.layout.Column(
+        modifier.width(150.dp).clip(TornEdge(5.dp)).background(Ink.Slip).padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 22.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp),
+    ) {
+        widths.forEachIndexed { i, w ->
+            Box(Modifier.fillMaxWidth(w).height(8.dp)) {
+                Canvas(Modifier.matchParentSize()) {
+                    val p = (pen - i).coerceIn(0f, 1f)
+                    if (p > 0f) drawRoundRect(Ink.Marker, Offset(-3.dp.toPx(), -3.dp.toPx()), Size((size.width + 6.dp.toPx()) * p, size.height + 6.dp.toPx()), CornerRadius(2.dp.toPx()))
+                    drawRoundRect(Ink.Faded, Offset.Zero, size, CornerRadius(2.dp.toPx()))
+                }
+            }
+        }
     }
 }
