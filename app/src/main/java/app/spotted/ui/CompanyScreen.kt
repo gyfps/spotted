@@ -227,6 +227,7 @@ private fun BuySheet(vm: AppViewModel, c: Company, activity: ComponentActivity, 
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Chip("USDC", s.pay == "USDC", { vm.setPay("USDC") })
+                Chip("SOL", s.pay == "SOL", { vm.setPay("SOL") })
                 Chip("SKR", s.pay == "SKR", { vm.setPay("SKR") })
             }
             val liq = market.c[c.t]?.liq ?: 0L
@@ -238,7 +239,7 @@ private fun BuySheet(vm: AppViewModel, c: Company, activity: ComponentActivity, 
             if (wallet.loaded) {
                 val usdc = wallet.balances[app.spotted.chain.Mints.USDC] ?: 0.0
                 val skr = wallet.balances[app.spotted.chain.Mints.SKR] ?: 0.0
-                Text("Wallet: ${tokens(usdc)} USDC · ${tokens(skr)} SKR", style = Type.Small, color = Ink.Faded, modifier = Modifier.padding(top = 6.dp))
+                Text("Wallet: ${tokens(usdc)} USDC · ${tokens(wallet.sol)} SOL · ${tokens(skr)} SKR", style = Type.Small, color = Ink.Faded, modifier = Modifier.padding(top = 6.dp))
             }
 
             Spacer(Modifier.height(18.dp))
@@ -248,13 +249,14 @@ private fun BuySheet(vm: AppViewModel, c: Company, activity: ComponentActivity, 
                     s.quoting && qt == null -> Text("Finding the best route…", style = Type.Print)
                     qt != null -> {
                         val got = qt.outAmount / c.unit
-                        Row { Text("YOU PAY", style = Type.Print); Spacer1(); Text(if (s.pay == "SKR") "${tokens(qt.inAmount / 1e6)} SKR" else money(qt.inAmount / 1e6), style = Type.PrintStrong) }
+                        Row { Text("YOU PAY", style = Type.Print); Spacer1(); Text(when (s.pay) { "SKR" -> "${tokens(qt.inAmount / 1e6)} SKR"; "SOL" -> "${tokens(qt.inAmount / 1e9)} SOL"; else -> money(qt.inAmount / 1e6) }, style = Type.PrintStrong) }
                         Row { Text("YOU GET", style = Type.Print); Spacer1(); Text("≈ ${tokens(got)} ${c.sym}", style = Type.PrintStrong) }
                         Row { Text("ROUTE", style = Type.Print); Spacer1(); Text(qt.via.ifBlank { "Jupiter" }, style = Type.Print) }
                         Row { Text("PRICE IMPACT", style = Type.Print); Spacer1(); Text(String.format(java.util.Locale.US, "%.2f%%", qt.impactPct), style = Type.Print) }
                         if (s.pay == "SKR") Row { Text("SKR PRICE", style = Type.Print); Spacer1(); Text(price(market.skr), style = Type.Print) }
+                        if (s.pay == "SOL") Row { Text("SOL PRICE", style = Type.Print); Spacer1(); Text(price(market.sol), style = Type.Print) }
                         // Fair-price check: what this route charges per token against CoinGecko's price.
-                        val paidUsd = if (s.pay == "SKR") qt.inAmount / 1e6 * (market.skr ?: 0.0) else qt.inAmount / 1e6
+                        val paidUsd = when (s.pay) { "SKR" -> qt.inAmount / 1e6 * (market.skr ?: 0.0); "SOL" -> qt.inAmount / 1e9 * (market.sol ?: 0.0); else -> qt.inAmount / 1e6 }
                         val ref = market.c[c.t]?.coingecko
                         if (got > 0 && ref != null && ref > 0 && paidUsd > 0) {
                             val prem = (paidUsd / got / ref - 1) * 100
@@ -281,6 +283,8 @@ private fun BuySheet(vm: AppViewModel, c: Company, activity: ComponentActivity, 
                 }
             }
             if (s.error != null && s.quote != null) Text(s.error, style = Type.Small, color = Ink.Down, modifier = Modifier.padding(top = 8.dp))
+            val short = s.quote?.let { vm.shortfall(s.pay, it.inAmount) }
+            if (short != null && s.error == null) Text(short, style = Type.Small, color = Ink.Down, modifier = Modifier.padding(top = 8.dp))
 
             Spacer(Modifier.height(16.dp))
             if (wallet.address == null) {

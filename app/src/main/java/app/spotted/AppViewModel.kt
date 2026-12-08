@@ -67,7 +67,7 @@ sealed interface Screen {
     data class CompanyPage(val t: String) : Screen
 }
 
-data class Wallet(val address: String? = null, val balances: Map<String, Double> = emptyMap(), val loaded: Boolean = false, val seeker: Boolean = false)
+data class Wallet(val address: String? = null, val balances: Map<String, Double> = emptyMap(), val loaded: Boolean = false, val seeker: Boolean = false, val sol: Double = 0.0)
 
 data class BuyState(
     val t: String,
@@ -158,7 +158,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun loadBalances(address: String) = viewModelScope.launch {
         val b = runCatching { rpc.balances(address) }.getOrNull() ?: return@launch
-        _wallet.update { if (it.address == address) it.copy(balances = b, loaded = true) else it }
+        val sol = runCatching { rpc.solBalance(address) }.getOrDefault(0.0)
+        _wallet.update { if (it.address == address) it.copy(balances = b, loaded = true, sol = sol) else it }
         if (!_wallet.value.seeker && runCatching { rpc.holdsSeekerGenesisToken(address) }.getOrDefault(false)) {
             _wallet.update { if (it.address == address) it.copy(seeker = true) else it }
             // Seeker owners pay in SKR by default.
@@ -328,7 +329,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun openBuy(t: String, usd: Double) {
         val q = market.value.c[t]
         if (q != null && q.liq <= 0L && q.prem == null) return // no Solana pool: the company page explains
-        _buy.value = BuyState(t, usd.coerceAtLeast(1.0), pay = if (_wallet.value.seeker) "SKR" else "USDC")
+        val w = _wallet.value
+        val pay = when {
+            w.seeker -> "SKR"
+            w.loaded && (w.balances[Mints.USDC] ?: 0.0) < usd && w.sol > 0.02 -> "SOL"
+            else -> "USDC"
+        }
+        _buy.value = BuyState(t, usd.coerceAtLeast(1.0), pay = pay)
         requestQuote()
     }
     fun closeBuy() { quoteJob?.cancel(); _buy.value = null }
@@ -337,6 +344,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun payAmountAtomic(b: BuyState): Long = when (b.pay) {
         "SKR" -> ((b.usd / (market.value.skr ?: 0.0086)) * 1_000_000).roundToLong()
+        "SOL" -> ((b.usd / (market.value.sol ?: 150.0)) * 1_000_000_000).roundToLong()
         else -> (b.usd * 1_000_000).roundToLong()
     }
 
@@ -347,7 +355,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         quoteJob = viewModelScope.launch {
             _buy.update { it?.copy(quoting = true, error = null) }
             try {
-                val q = jupiter.quote(if (b.pay == "SKR") Mints.SKR else Mints.USDC, c.mint, payAmountAtomic(b))
+                val q = jupiter.quote(Mints.payMint(b.pay), c.mint, payAmountAtomic(b))
                 _buy.update { if (it?.t == b.t && it.usd == b.usd && it.pay == b.pay) it.copy(quote = q, quoting = false) else it }
             } catch (e: CancellationException) {
                 throw e
@@ -361,6 +369,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val b = _buy.value ?: return@launch
         val q = b.quote ?: return@launch
         val user = _wallet.value.address ?: return@launch toast("Connect a wallet first")
+        shortfall(b.pay, q.inAmount)?.let { msg -> _buy.update { it?.copy(error = msg) }; return@launch }
         _buy.update { it?.copy(step = "Building the swap", error = null) }
         try {
             val tx = jupiter.swapTransaction(q, user)
@@ -380,6 +389,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             _buy.update { it?.copy(step = null, error = e.message ?: "Swap failed") }
             requestQuote()
         }
+    }
+
+    /** Why the wallet can't pay [atomic] of [pay], if it can't (balances are read when the wallet connects). */
+    fun shortfall(pay: String, atomic: Long): String? {
+        val w = _wallet.value
+        if (!w.loaded) return null
+        val have = when (pay) { "SOL" -> w.sol; else -> w.balances[Mints.payMint(pay)] ?: 0.0 }
+        val need = atomic / Mints.payUnit(pay) + if (pay == "SOL") 0.003 else 0.0
+        if (have >= need) return null
+        val hint = if (pay != "SOL" && w.sol > 0.01) " Try paying with SOL." else ""
+        return "Not enough $pay: this needs ${app.spotted.ui.tokens(need)}, the wallet has ${app.spotted.ui.tokens(have)}.$hint"
     }
 
     /** Most Seeker wallets sign and submit in one step; older ones only sign, so we submit. */

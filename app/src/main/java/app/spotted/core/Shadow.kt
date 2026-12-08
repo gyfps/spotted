@@ -36,6 +36,8 @@ data class Market(
     val fx: Map<String, Double> = emptyMap(),
     /** SKR price in USD. */
     val skr: Double? = null,
+    /** SOL price in USD. */
+    val sol: Double? = null,
     /** Fair-price survey across all companies: how many, how many over 1.5%, median premium. */
     val fair: Fair? = null,
 ) {

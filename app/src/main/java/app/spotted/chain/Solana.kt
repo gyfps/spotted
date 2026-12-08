@@ -21,6 +21,10 @@ import java.util.Base64
 object Mints {
     const val USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
     const val SKR = "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3"
+    const val SOL = "So11111111111111111111111111111111111111112"
+
+    fun payMint(pay: String) = when (pay) { "SKR" -> SKR; "SOL" -> SOL; else -> USDC }
+    fun payUnit(pay: String) = if (pay == "SOL") 1e9 else 1e6
     const val TOKEN = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
     const val TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
     // Seeker Genesis Token
@@ -92,6 +96,10 @@ class Rpc(private val url: String = BuildConfig.RPC_URL) {
         }
         return false
     }
+
+    suspend fun solBalance(owner: String): Double =
+        (call("getBalance", buildJsonArray { add(JsonPrimitive(owner)); add(buildJsonObject { put("commitment", "confirmed") }) })
+            .jsonObject["value"]?.jsonPrimitive?.content?.toDoubleOrNull() ?: 0.0) / 1e9
 
     suspend fun send(tx: ByteArray): String = call("sendTransaction", buildJsonArray {
         add(JsonPrimitive(Base64.getEncoder().encodeToString(tx)))

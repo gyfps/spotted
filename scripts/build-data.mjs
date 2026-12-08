@@ -167,7 +167,9 @@ try {
   const r = (await get(`${CG}/exchange_rates`)).rates;
   market.fx = { eur: round(r.usd.value / r.eur.value, 5), gbp: round(r.usd.value / r.gbp.value, 5) };
   await sleep(PACE);
-  market.skr = round((await get(`${CG}/simple/price?ids=seeker&vs_currencies=usd`)).seeker?.usd, 4);
+  const sp = await get(`${CG}/simple/price?ids=seeker,solana&vs_currencies=usd`);
+  market.skr = round(sp.seeker?.usd, 4);
+  market.sol = round(sp.solana?.usd, 5);
 } catch (e) { console.warn('! fx/skr', e.message); }
 
 // The fair-price check, measured for every company: what a $10 USDC buy through Jupiter pays per token,
