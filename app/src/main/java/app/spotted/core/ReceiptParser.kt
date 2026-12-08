@@ -51,7 +51,8 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
         // The store: a name in the header (weak terms allowed there), else a store or service named anywhere.
         val merchant: Catalog.Match? = (0 until minOf(headerEnd, rows.size)).firstNotNullOfOrNull { i ->
             catalog.match(rows[i].text, allowWeak = true).firstOrNull { it.company.kind != "card" }
-        } ?: rows.asSequence()
+        } ?: (0 until minOf(headerEnd, rows.size, 3)).firstNotNullOfOrNull { i -> catalog.fuzzyStore(rows[i].text) }
+        ?: rows.asSequence()
             .filter { it.amount == null }
             .flatMap { catalog.match(it.text, allowWeak = false).asSequence() }
             .firstOrNull { it.company.kind == "store" || it.company.kind == "service" }
@@ -71,7 +72,7 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
                 out[i] = row.copy(t = card.company.t, role = "card")
                 return@forEachIndexed
             }
-            if (inHeader && merchantT != null && matches.any { it.company.t == merchantT }) {
+            if (inHeader && merchantT != null && (matches.any { it.company.t == merchantT } || i < 3 && catalog.fuzzyStore(row.text)?.company?.t == merchantT)) {
                 out[i] = row.copy(t = merchantT, role = "store")
                 return@forEachIndexed
             }

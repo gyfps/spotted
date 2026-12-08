@@ -52,7 +52,7 @@ for (const c of brands.companies) {
   const m = byId[c.cg];
   const mint = mintOf[c.cg];
   if (!m || !mint) { console.warn(`! skip ${c.t}: ${c.cg} ${m ? 'has no Solana mint' : 'not found'}`); continue; }
-  companies.push({ ...c, mint, img: m.image, sym: m.symbol.toUpperCase() });
+  companies.push({ ...c, mint, img: m.image, sym: m.symbol.toUpperCase().replace(/X$/, 'x') });
 }
 console.log(`${companies.length}/${brands.companies.length} companies resolved`);
 

@@ -112,7 +112,11 @@ private fun HitRow(vm: AppViewModel, h: Hit, cur: String) {
     }
     CompanyRow(
         logo = { Logo(c) }, title = c?.short ?: h.t, tag = c?.sym ?: h.t, sub = role,
-        right = if (h.amount > 0) money(h.amount, cur) else price(market.price(h.t)),
+        right = when {
+            h.amount > 0 -> money(h.amount, cur)
+            h.role == "card" -> "fee"
+            else -> price(market.price(h.t))
+        },
         rightSub = null, rightPct = market.c[h.t]?.ch,
         onClick = { vm.go(Screen.CompanyPage(h.t)) },
     )

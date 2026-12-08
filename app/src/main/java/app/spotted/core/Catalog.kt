@@ -59,7 +59,50 @@ class Catalog(val companies: List<Company>) {
         return out.values.toList()
     }
 
+    private val storeTerms: List<Term> = terms.filter {
+        (it.company.kind == "store" || it.company.kind == "service") && it.needle.trim().replace(" ", "").length >= 5
+    }
+
+    /**
+     * Store names in a receipt header, forgiving one or two OCR slips ("dALMART", "MCD0NALDS").
+     * Only for headers: an item line is too short and too varied to guess at.
+     */
+    fun fuzzyStore(text: String): Match? {
+        match(text, allowWeak = true).firstOrNull { it.company.kind != "card" }?.let { return it }
+        val words = normalize(text).split(' ').filter { it.isNotEmpty() }
+        var best: Pair<Match, Int>? = null
+        for (i in words.indices) for (n in 1..3) {
+            if (i + n > words.size) break
+            val cand = words.subList(i, i + n).joinToString(" ")
+            for (t in storeTerms) {
+                val needle = t.needle.trim()
+                if (kotlin.math.abs(needle.length - cand.length) > 2) continue
+                val limit = if (needle.length >= 9) 2 else 1
+                val d = distance(cand, needle, limit)
+                if (d <= limit && (best == null || d < best.second)) best = Match(t.company, needle) to d
+            }
+        }
+        return best?.first
+    }
+
     companion object {
+        /** Levenshtein distance, giving up early once it is over [limit]. */
+        fun distance(a: String, b: String, limit: Int): Int {
+            var prev = IntArray(b.length + 1) { it }
+            for (i in 1..a.length) {
+                val cur = IntArray(b.length + 1)
+                cur[0] = i
+                var rowMin = cur[0]
+                for (j in 1..b.length) {
+                    cur[j] = minOf(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+                    rowMin = minOf(rowMin, cur[j])
+                }
+                if (rowMin > limit) return limit + 1
+                prev = cur
+            }
+            return prev[b.length]
+        }
+
         /** Upper case, no accents, no apostrophes or dots, every other symbol a space. */
         fun normalize(s: String): String {
             val stripped = Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")

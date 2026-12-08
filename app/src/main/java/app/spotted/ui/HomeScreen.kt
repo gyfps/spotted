@@ -119,8 +119,8 @@ fun HomeScreen(vm: AppViewModel, activity: ComponentActivity) {
             }
         }
 
-        // Bottom action, over a fade so the list scrolls under it.
-        Column(
+        // Bottom action, over a fade so the list scrolls under it. The empty state has its own buttons.
+        if (scans.isNotEmpty()) Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Ink.Paper, Ink.Paper)))
                 .navigationBarsPadding().padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 14.dp),

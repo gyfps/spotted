@@ -104,7 +104,7 @@ shot('home_empty')
 
 print('sample receipt 1')
 tap('Try a sample receipt')
-need('got \\$|listed compan.* receipt', timeout=40)
+need('compan(y|ies) got|No listed company', timeout=40)
 shot('result_walmart')
 need('Who got your money')
 for name in ['Coca-Cola', 'PepsiCo', 'P&G', 'Walmart', 'Visa']:
@@ -129,7 +129,7 @@ for i in range(3):
             break
         swipe_up(1200)
     tap('Try another sample')
-    need('Who got your money|Who makes it|got \\$', timeout=40)
+    need('Who got your money|Who makes it|No listed company', timeout=40)
     shot(f'result_sample_{i + 2}')
     back()
     adb('shell', 'input', 'swipe', '540', '700', '540', '2000', '300')
@@ -172,9 +172,9 @@ if r:
         tap('Authorize', timeout=20)
     time.sleep(3)
     shot('wallet_connected')
-    need('Buy \\$', timeout=25)
+    need('^Buy ', timeout=25)
     shot('buy_ready')
-    tap('Buy \\$')
+    tap('^Buy ')
     time.sleep(4)
     shot('wallet_sign_request')
     if find('Authorize|Sign|Approve', timeout=20):

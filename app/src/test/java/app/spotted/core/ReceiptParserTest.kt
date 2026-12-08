@@ -76,6 +76,13 @@ class ReceiptParserTest {
         assertEquals("McDonald's", r.merchant)
     }
 
+    @Test fun `forgives OCR slips in the store name`() {
+        val r = parser.parse(lines("dALMART" to null, "SUPERCENTER" to null, "COKE ZERO" to "2.00", "TOTAL" to "5.00"))
+        assertEquals("Walmart", r.merchant)
+        assertEquals(3.00, r.hits.first { it.t == "WMT" }.amount, 0.001)
+        assertNull(catalog.fuzzyStore("BANANAS"))
+    }
+
     @Test fun `amounts parse in both styles`() {
         assertEquals(1234.5, parser.parseNumber("1,234.50")!!, 0.001)
         assertEquals(1234.5, parser.parseNumber("1.234,50")!!, 0.001)
