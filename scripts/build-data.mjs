@@ -91,10 +91,36 @@ const DAY = 86400_000;
 const today = Math.floor(Date.now() / DAY);
 const start = today - 365;
 const market = { updated: new Date().toISOString(), source: 'CoinGecko API', start: new Date(start * DAY).toISOString().slice(0, 10), c: {} };
+// Yesterday's file already holds most of the year: reuse it, top it up with the last 7 days of hourly
+// prices that /coins/markets returns (sparkline), and fetch a full year only for companies without one.
+// That keeps the daily job to a few calls on the keyless API.
+let prev = null;
+try { prev = JSON.parse(await readFile('data/market.json', 'utf8')); } catch {}
+const prevStart = prev?.start ? Math.floor(Date.parse(prev.start) / DAY) : null;
+const spark = {};
+try {
+  for (let i = 0; i < ids.length; i += 100) {
+    const chunk = ids.slice(i, i + 100);
+    const rows = await get(`${CG}/coins/markets?vs_currency=usd&ids=${chunk.join(',')}&per_page=250&sparkline=true`);
+    for (const r of rows) spark[r.id] = r.sparkline_in_7d?.price || [];
+    await sleep(PACE);
+  }
+} catch (e) { console.warn('! sparkline', e.message); }
+const FULL = process.env.FULL_HISTORY === '1';
 for (const c of companies) {
   const m = byId[c.cg];
   let h = [];
-  try {
+  const old = !FULL && prev?.c?.[c.t]?.h && prev.c[c.t].h.some((x) => x != null) && prevStart != null ? prev.c[c.t].h : null;
+  const sp = spark[c.cg] || [];
+  if (old && sp.length && today - prevStart - (old.length - 1) <= 6) {
+    // Shift yesterday's series onto today's window, then fill the newest days from the sparkline.
+    const byDay = new Map();
+    old.forEach((v, i) => { if (v != null) byDay.set(prevStart + i, v); });
+    const step = (7 * DAY) / sp.length, t0 = Date.now() - 7 * DAY;
+    sp.forEach((p, i) => byDay.set(Math.floor((t0 + i * step) / DAY), p));
+    let last = null;
+    for (let d = start; d <= today; d++) { if (byDay.has(d)) last = byDay.get(d); h.push(last == null ? null : round(last)); }
+  } else try {
     const j = await get(`${CG}/coins/${c.cg}/market_chart?vs_currency=usd&days=365&interval=daily`);
     const byDay = new Map();
     for (const [t, p] of j.prices || []) byDay.set(Math.floor(t / DAY), p);
@@ -103,6 +129,8 @@ for (const c of companies) {
       if (byDay.has(d)) last = byDay.get(d);
       h.push(last == null ? null : round(last));
     }
+    process.stdout.write(`(full ${c.t})`);
+    await sleep(PACE);
   } catch (e) {
     console.warn(`! history ${c.t}: ${e.message}`);
   }
@@ -131,7 +159,6 @@ for (const c of companies) {
     h,
   };
   process.stdout.write('.');
-  await sleep(PACE);
 }
 console.log();
 

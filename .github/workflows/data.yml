@@ -7,6 +7,11 @@ on:
     - cron: "17 6 * * *"
     - cron: "47 21 * * 1-5"
   workflow_dispatch:
+    inputs:
+      full:
+        description: "Re-download every company's full year of history"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: [data/brands.json, scripts/build-data.mjs]
@@ -21,7 +26,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,6 +35,7 @@ jobs:
       - name: Build market data from CoinGecko
         env:
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          FULL_HISTORY: ${{ github.event.inputs.full == 'true' && '1' || '0' }}
         run: node scripts/build-data.mjs
       - name: Commit
         run: |
