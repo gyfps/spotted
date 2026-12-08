@@ -129,7 +129,7 @@ object Shadow {
         val series = mutableListOf<Triple<LocalDate, Double, Double>>()
         val first = lots.minOfOrNull { it.day }
         if (first != null) {
-            var d = first
+            var d: LocalDate = first
             while (!d.isAfter(today)) {
                 var spent = 0.0; var value = 0.0
                 for (l in lots) if (!l.day.isAfter(d)) {

@@ -126,7 +126,7 @@ fun CompanyScreen(vm: AppViewModel, t: String, activity: ComponentActivity) {
 
             SectionTitle("Market")
             Row(Modifier.fillMaxWidth()) {
-                Stat("Market cap", if ((q?.mc ?: 0L) > 0L) compact(q!!.mc.toDouble()) else "–", Modifier.weight(1f))
+                Stat("xStock market cap", if ((q?.mc ?: 0L) > 0L) compact(q!!.mc.toDouble()) else "–", Modifier.weight(1f))
                 Stat("Volume 24h", if ((q?.v ?: 0L) > 0L) compact(q!!.v.toDouble()) else "–", Modifier.weight(1f))
             }
             Spacer(Modifier.height(12.dp))
