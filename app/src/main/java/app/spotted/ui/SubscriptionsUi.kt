@@ -145,7 +145,21 @@ fun SubscriptionSummary(vm: AppViewModel, s: Scan, market: Market) {
         Delta(p.gainPct, style = Type.BodyStrong)
     }
     CoinGeckoCredit()
-    Spacer(Modifier.height(14.dp))
+    if (p.series.size >= 2) {
+        Spacer(Modifier.height(12.dp))
+        LineChart(
+            values = p.series.map { it.third }, base = p.series.map { it.second },
+            color = if (p.gain >= 0) Ink.Up else Ink.Down, modifier = Modifier.fillMaxWidth().height(140.dp),
+        )
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+            Text(shortDay(s.day), style = Type.Small, color = Ink.Faded)
+            Spacer1()
+            Text("dashed: what you paid", style = Type.Small, color = Ink.Faded)
+            Spacer1()
+            Text("today", style = Type.Small, color = Ink.Faded)
+        }
+    }
+    Spacer(Modifier.height(18.dp))
     InkButton("Own a slice of ${c.short}", { vm.go(Screen.CompanyPage(c.t)); vm.openBuy(c.t, h.amount) }, Modifier.fillMaxWidth())
     Spacer(Modifier.height(10.dp))
     Text("Every month you pay ${c.short} ${money(h.amount)}. The buy sheet starts at that amount.", style = Type.Small, color = Ink.Faded)
