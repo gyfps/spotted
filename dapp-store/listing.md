@@ -18,7 +18,7 @@ Every receipt is a list of companies you pay. Spotted shows you who they are, wh
 - Scan a receipt with the camera, share a screenshot of an e-mailed one, or try a sample. Text is read on the phone and never uploaded.
 - See who got your money: the store, the brands on each line (Coke Zero → Coca-Cola, Tide → P&G, Ozempic → Novo Nordisk) and the card network.
 - Your shadow portfolio: every dollar bought, on paper, as that company's stock on the day you spent it, priced today.
-- Own a slice: buy the company's tokenized stock (xStocks) with USDC or SKR through Jupiter, signed in your wallet. A fair-price check compares the route with CoinGecko's price before you sign.
+- Own a slice: buy the company's tokenized stock (xStocks, Backpack or Ondo) with USDC, SOL or SKR through Jupiter, signed in your wallet. A fair-price check compares the route with CoinGecko's price before you sign.
 - Spot products by barcode or label, keep a home-screen widget, and get a Sunday digest.
 - Seeker Genesis Token holders pay with SKR by default.
 
