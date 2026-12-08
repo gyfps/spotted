@@ -49,6 +49,8 @@ async function get(url, { tries = 6, headers = {} } = {}) {
       headers: { accept: 'application/json', ...(PLAN.header && url.startsWith(CG) ? { [PLAN.header]: KEY } : {}), ...headers },
     }).catch((e) => ({ ok: false, status: 0, err: e }));
     if (res.ok) return res.json();
+    // A 400/404 is an answer (no route, unknown id), not a hiccup: retrying will not change it.
+    if (res.status === 400 || res.status === 404) throw new Error(`${res.status} ${url.slice(0, 90)}`);
     const wait = res.status === 429 ? 30_000 * (i + 1) : 3_000 * (i + 1);
     console.warn(`  ${res.status} ${url.replace(CG, '').slice(0, 90)} - retry in ${wait / 1000}s`);
     await sleep(wait);
