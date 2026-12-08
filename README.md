@@ -27,15 +27,15 @@ Peter Lynch's advice was to buy what you know. Most people already pay the same 
 $ python3 scripts/backtest.py
 52 weekly Walmart runs, 2025-12-16 to 2026-12-08
 spent at listed companies: $2,605.13
-the same dollars as their stock today: $2,882.84 (+10.7%)
-  WMT  spent $  489.77  now $  510.77    +4.3%
-  KO   spent $  414.96  now $  483.71   +16.6%
-  PEP  spent $  299.52  now $  279.00    -6.9%
-  PG   spent $1,400.88  now $1,609.36   +14.9%
+the same dollars as their stock today: $2,886.13 (+10.8%)
+  WMT  spent $  489.77  now $  510.61    +4.3%
+  KO   spent $  414.96  now $  485.69   +17.0%
+  PEP  spent $  299.52  now $  277.66    -7.3%
+  PG   spent $1,400.88  now $1,612.17   +15.1%
 prices: CoinGecko API, data/market.json updated 2026-12-08
 ```
 
-Spending is gone the moment you pay. The same money as stock would have been $277.71 more a year later (and could as easily have been less: PepsiCo fell). Spotted makes that comparison for your own receipts, every day, and lets you close the gap a slice at a time.
+Spending is gone the moment you pay. The same money as stock would have been $281.00 more a year later (and could as easily have been less: PepsiCo fell). Spotted makes that comparison for your own receipts, every day, and lets you close the gap a slice at a time.
 
 **Buying the slice, measured too.** Every data build quotes a $10 USDC buy of each of the 56 xStocks through Jupiter and compares the price per token with CoinGecko's. On 8 Dec 2026 the median route cost **3.6% more than CoinGecko's price**, and 39 of 56 were more than 1.5% over (`fair` in [`data/market.json`](data/market.json), per company as `prem`). That is why the buy sheet shows the premium for your exact amount before you sign, warns above 5%, and flags thin pools.
 
