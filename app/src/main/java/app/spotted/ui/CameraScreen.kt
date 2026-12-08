@@ -157,6 +157,7 @@ fun CameraScreen(vm: AppViewModel, product: Boolean) {
                             Row {
                                 Text(price(market.price(spot.company.t)) + " ", style = Type.Small)
                                 Delta(market.c[spot.company.t]?.ch)
+                                Text("  · CoinGecko", style = Type.Small, color = Ink.Faded)
                             }
                         }
                         Text("Spot it", style = Type.BodyStrong)

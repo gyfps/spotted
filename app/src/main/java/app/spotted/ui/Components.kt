@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -222,4 +223,21 @@ fun Printing(modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+
+/** CoinGecko attribution, linked, wherever its prices are shown (per CoinGecko's attribution guide). */
+@Composable
+fun CoinGeckoCredit(modifier: Modifier = Modifier, prefix: String = "Data provided by ") {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    Text(
+        androidx.compose.ui.text.buildAnnotatedString {
+            append(prefix)
+            withStyle(androidx.compose.ui.text.SpanStyle(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)) { append("CoinGecko") }
+        },
+        style = Type.Small.copy(fontSize = 12.sp), color = Ink.Faded,
+        modifier = modifier.clickable(role = Role.Button) {
+            runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.coingecko.com/en/api"))) }
+        }.padding(vertical = 4.dp),
+    )
 }

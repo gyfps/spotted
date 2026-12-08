@@ -23,6 +23,9 @@ object Mints {
     const val SKR = "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3"
     const val TOKEN = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
     const val TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+    // Seeker Genesis Token
+    const val SGT_MINT_AUTHORITY = "GT2zuHVaZQYZSyQMgJPLzvkmyztfyXg2NJunqFp4p3A4"
+    const val SGT_GROUP = "GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4Bk8f99Te"
 }
 
 /** Plain JSON-RPC from the phone. */
@@ -54,6 +57,40 @@ class Rpc(private val url: String = BuildConfig.RPC_URL) {
             }
         }
         return out
+    }
+
+    /**
+     * True if [owner] holds a Seeker Genesis Token: a Token-2022 NFT whose mint authority, metadata pointer
+     * and token group all point at the Seeker Genesis addresses (docs.solanamobile.com, "Seeker Genesis Token").
+     */
+    suspend fun holdsSeekerGenesisToken(owner: String): Boolean {
+        val r = call("getTokenAccountsByOwner", buildJsonArray {
+            add(JsonPrimitive(owner))
+            add(buildJsonObject { put("programId", Mints.TOKEN_2022) })
+            add(buildJsonObject { put("encoding", "jsonParsed"); put("commitment", "confirmed") })
+        })
+        val mints = (r.jsonObject["value"] as? JsonArray).orEmpty().mapNotNull { acc ->
+            val info = acc.jsonObject["account"]?.jsonObject?.get("data")?.jsonObject?.get("parsed")?.jsonObject?.get("info")?.jsonObject ?: return@mapNotNull null
+            val amt = info["tokenAmount"]?.jsonObject ?: return@mapNotNull null
+            if (amt["amount"]?.jsonPrimitive?.contentOrNull == "1" && amt["decimals"]?.jsonPrimitive?.contentOrNull == "0") info["mint"]?.jsonPrimitive?.contentOrNull else null
+        }.distinct()
+        for (chunk in mints.chunked(100)) {
+            val res = call("getMultipleAccounts", buildJsonArray {
+                add(buildJsonArray { chunk.forEach { add(JsonPrimitive(it)) } })
+                add(buildJsonObject { put("encoding", "jsonParsed") })
+            })
+            for (acc in (res.jsonObject["value"] as? JsonArray).orEmpty()) {
+                if (acc is JsonNull) continue
+                val info = acc.jsonObject["data"]?.jsonObject?.get("parsed")?.jsonObject?.get("info")?.jsonObject ?: continue
+                if (info["mintAuthority"]?.jsonPrimitive?.contentOrNull != Mints.SGT_MINT_AUTHORITY) continue
+                val ext = (info["extensions"] as? JsonArray).orEmpty().map { it.jsonObject }
+                fun state(name: String) = ext.firstOrNull { it["extension"]?.jsonPrimitive?.contentOrNull == name }?.get("state")?.jsonObject
+                val pointer = state("metadataPointer")?.get("metadataAddress")?.jsonPrimitive?.contentOrNull
+                val group = state("tokenGroupMember")?.get("group")?.jsonPrimitive?.contentOrNull
+                if (pointer == Mints.SGT_GROUP && group == Mints.SGT_GROUP) return true
+            }
+        }
+        return false
     }
 
     suspend fun send(tx: ByteArray): String = call("sendTransaction", buildJsonArray {

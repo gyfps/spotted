@@ -80,6 +80,7 @@ fun ResultScreen(vm: AppViewModel, id: String) {
                     Text("As their stock since ${shortDay(scan.day)}: ${money(shadow.valueUsd)} ", style = Type.Body, color = Ink.Faded)
                     Delta(shadow.gainPct, style = Type.BodyStrong)
                 }
+                CoinGeckoCredit()
             }
         } else {
             val h = scan.hits.firstOrNull()
@@ -102,7 +103,8 @@ fun ResultScreen(vm: AppViewModel, id: String) {
                         Text(" in a year", style = Type.Body, color = Ink.Faded)
                     } } }
                 }
-                Spacer(Modifier.height(18.dp))
+                CoinGeckoCredit()
+                Spacer(Modifier.height(14.dp))
                 InkButton("Own a slice of ${c.short}", { vm.go(Screen.CompanyPage(c.t)); vm.openBuy(c.t, 5.0) }, Modifier.fillMaxWidth())
                 SectionTitle("Also ${c.short}")
                 Text(c.brandNames(14).joinToString(" · "), style = Type.Body, color = Ink.Faded)

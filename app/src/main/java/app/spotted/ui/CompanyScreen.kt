@@ -78,6 +78,7 @@ fun CompanyScreen(vm: AppViewModel, t: String, activity: ComponentActivity) {
                 Delta(q?.ch, style = Type.BodyStrong, modifier = Modifier.padding(bottom = 6.dp))
                 Text(" 24h", style = Type.Small, color = Ink.Faded, modifier = Modifier.padding(bottom = 7.dp))
             }
+            CoinGeckoCredit()
 
             // Price history with the days you spent money here marked.
             val hist = q?.h.orEmpty()
@@ -138,7 +139,7 @@ fun CompanyScreen(vm: AppViewModel, t: String, activity: ComponentActivity) {
                 }
             }
             Spacer(Modifier.height(16.dp))
-            Text("Market data: CoinGecko API (${c.cg}). Liquidity: GeckoTerminal.", style = Type.Small, color = Ink.Faded)
+            CoinGeckoCredit(prefix = "Price, history, market cap and Solana liquidity (GeckoTerminal): data provided by ")
         }
 
         Box(
@@ -208,6 +209,7 @@ private fun BuySheet(vm: AppViewModel, c: Company, activity: ComponentActivity, 
                 Chip("USDC", s.pay == "USDC", { vm.setPay("USDC") })
                 Chip("SKR", s.pay == "SKR", { vm.setPay("SKR") })
             }
+            if (wallet.seeker) Text("Seeker Genesis Token found: SKR is your default.", style = Type.Small, color = Ink.Faded, modifier = Modifier.padding(top = 6.dp))
             if (wallet.loaded) {
                 val usdc = wallet.balances[app.spotted.chain.Mints.USDC] ?: 0.0
                 val skr = wallet.balances[app.spotted.chain.Mints.SKR] ?: 0.0
@@ -245,6 +247,7 @@ private fun BuySheet(vm: AppViewModel, c: Company, activity: ComponentActivity, 
                                 },
                                 style = Type.Print.copy(fontSize = 10.sp, lineHeight = 14.sp), color = Ink.Faded,
                             )
+                            CoinGeckoCredit(prefix = "Reference price: ")
                         }
                     }
                     s.error != null -> Text(s.error, style = Type.Print, color = Ink.Down)

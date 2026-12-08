@@ -96,6 +96,8 @@ class SpottedWidget : GlanceAppWidget() {
                     Text(g, style = TextStyle(color = if (g.startsWith("-")) down else up, fontSize = 13.sp, fontWeight = FontWeight.Medium))
                 }
             }
+            Spacer(GlanceModifier.height(4.dp))
+            Text("Data provided by CoinGecko", style = TextStyle(color = faded, fontSize = 10.sp))
         }
     }
 }

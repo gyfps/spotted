@@ -66,6 +66,7 @@ fun HomeScreen(vm: AppViewModel, activity: ComponentActivity) {
                 Row(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 14.dp, bottom = 22.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("spotted", style = Type.Title.copy(fontSize = 26.sp), modifier = Modifier.marker())
                     Spacer1()
+                    if (wallet.seeker) Tag("SEEKER", Modifier.padding(end = 8.dp), bg = Ink.Marker, fg = Ink.Ink)
                     WalletPill(wallet.address, onConnect = { vm.connect(activity) }, onDisconnect = { vm.disconnect() })
                 }
             }
@@ -222,6 +223,7 @@ private fun Hero(vm: AppViewModel) {
             "Each dollar bought as the company's stock at the close of the day you spent it.",
             style = Type.Small, color = Ink.Faded,
         )
+        CoinGeckoCredit(prefix = "Prices and history: data provided by ")
     }
 }
 

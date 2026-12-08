@@ -67,7 +67,7 @@ sealed interface Screen {
     data class CompanyPage(val t: String) : Screen
 }
 
-data class Wallet(val address: String? = null, val balances: Map<String, Double> = emptyMap(), val loaded: Boolean = false)
+data class Wallet(val address: String? = null, val balances: Map<String, Double> = emptyMap(), val loaded: Boolean = false, val seeker: Boolean = false)
 
 data class BuyState(
     val t: String,
@@ -159,6 +159,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun loadBalances(address: String) = viewModelScope.launch {
         val b = runCatching { rpc.balances(address) }.getOrNull() ?: return@launch
         _wallet.update { if (it.address == address) it.copy(balances = b, loaded = true) else it }
+        if (!_wallet.value.seeker && runCatching { rpc.holdsSeekerGenesisToken(address) }.getOrDefault(false)) {
+            _wallet.update { if (it.address == address) it.copy(seeker = true) else it }
+            // Seeker owners pay in SKR by default.
+            _buy.update { if (it != null && it.quote == null && it.pay == "USDC") it.copy(pay = "SKR") else it }
+        }
     }
 
     /** xStocks the connected wallet really holds: ticker -> amount of tokens. */
@@ -289,7 +294,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val buy: StateFlow<BuyState?> = _buy.asStateFlow()
     private var quoteJob: Job? = null
 
-    fun openBuy(t: String, usd: Double) { _buy.value = BuyState(t, usd.coerceAtLeast(1.0)); requestQuote() }
+    fun openBuy(t: String, usd: Double) {
+        _buy.value = BuyState(t, usd.coerceAtLeast(1.0), pay = if (_wallet.value.seeker) "SKR" else "USDC")
+        requestQuote()
+    }
     fun closeBuy() { quoteJob?.cancel(); _buy.value = null }
     fun setBuyAmount(usd: Double) { _buy.update { it?.copy(usd = usd, quote = null, error = null, sig = null) }; requestQuote() }
     fun setPay(pay: String) { _buy.update { it?.copy(pay = pay, quote = null, error = null, sig = null) }; requestQuote() }
