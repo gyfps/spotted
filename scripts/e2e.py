@@ -72,11 +72,22 @@ for i in range(3):
     adb('shell', 'input', 'swipe', '540', '700', '540', '2000', '300')
     time.sleep(1)
 
-print('shared e-mail receipt')
-share_image('app/src/main/assets/samples/ubereats.png', 'ubereats.png')
+print('e-mailed receipt from the gallery')
+adb('push', 'app/src/main/assets/samples/ubereats.png', '/sdcard/Pictures/ubereats.png')
+adb('shell', 'content', 'call', '--method', 'scan_volume', '--uri', 'content://media', '--arg', 'external_primary', check=False)
+time.sleep(2)
+tap('^Scan a receipt$', timeout=10)
+time.sleep(2)
+tap('^Photos$', timeout=10)
+time.sleep(3)
+shot('photo_picker_receipt')
+tap('^Photo', timeout=12)
 need('paid [0-9]+ listed compan', timeout=150)
-shot('result_shared_ubereats')
-need('Uber', timeout=5)
+shot('result_ubereats')
+for name in ['Uber', "McDonald's"]:
+    if not find(name, timeout=3):
+        swipe_up(700)
+    need(name, timeout=5)
 back()
 
 print('subscription')
