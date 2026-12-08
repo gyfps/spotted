@@ -78,6 +78,7 @@ data class BuyState(
     val step: String? = null,
     val error: String? = null,
     val sig: String? = null,
+    val confirmed: Boolean = false,
 )
 
 /** What the live product camera is looking at. */
@@ -325,9 +326,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             _buy.update { it?.copy(step = "Approve in your wallet") }
             val sig = signAndSend(host, tx)
             _buy.update { it?.copy(step = "Confirming on Solana") }
-            awaitConfirmed(sig)
+            val ok = awaitConfirmed(sig)
             store.addBuy(Buy(sig, b.t, b.usd, b.pay, System.currentTimeMillis(), q.outAmount / 1e8))
-            _buy.update { it?.copy(step = null, sig = sig) }
+            _buy.update { it?.copy(step = null, sig = sig, confirmed = ok) }
             loadBalances(user)
         } catch (e: SeekerConnectException) {
             _buy.update { it?.copy(step = null, error = if (e.code.name == "CANCELLED") null else "Wallet: ${e.code.name.lowercase().replace('_', ' ')}") }
@@ -348,14 +349,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         rpc.send(seeker.signTransactions(host, listOf(tx)).single())
     }
 
-    private suspend fun awaitConfirmed(sig: String) {
-        repeat(40) {
+    /** True once Solana confirms it; false if it is still unknown after ~45 s (it may land later). */
+    private suspend fun awaitConfirmed(sig: String): Boolean {
+        repeat(30) {
             when (runCatching { rpc.status(sig) }.getOrNull()) {
-                "confirmed", "finalized" -> return
+                "confirmed", "finalized" -> return true
                 "failed" -> error("The swap failed on-chain. Nothing was spent.")
             }
             delay(1500)
         }
+        return false
     }
 
     companion object { const val TAG = "Spotted" }

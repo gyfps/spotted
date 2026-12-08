@@ -171,9 +171,15 @@ private fun BuySheet(vm: AppViewModel, c: Company, activity: ComponentActivity, 
     ModalBottomSheet(onDismissRequest = { vm.closeBuy() }, sheetState = sheet, containerColor = Ink.Paper) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 20.dp)) {
             if (s.sig != null) {
-                Text("You own a slice of ${c.short}.", style = Type.Title, modifier = Modifier.marker())
-                Spacer(Modifier.height(8.dp))
-                Text("${money(s.usd)} of ${c.sym} is in your wallet. Money you spent there now works for you too.", style = Type.Body, color = Ink.Faded)
+                if (s.confirmed) {
+                    Text("You own a slice of ${c.short}.", style = Type.Title, modifier = Modifier.marker())
+                    Spacer(Modifier.height(8.dp))
+                    Text("${money(s.usd)} of ${c.sym} is in your wallet. Money you spent there now works for you too.", style = Type.Body, color = Ink.Faded)
+                } else {
+                    Text("Sent to Solana.", style = Type.Title, modifier = Modifier.marker())
+                    Spacer(Modifier.height(8.dp))
+                    Text("Your wallet submitted the swap for ${money(s.usd)} of ${c.sym}. It hasn't confirmed yet; Solscan will show it as soon as it does.", style = Type.Body, color = Ink.Faded)
+                }
                 Spacer(Modifier.height(18.dp))
                 InkButton("View on Solscan", {
                     activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://solscan.io/tx/${s.sig}")))

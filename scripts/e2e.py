@@ -235,6 +235,10 @@ if r:
     if find('^(AUTHORIZE|SIGN|APPROVE|SEND|SIGN AND SEND)$', timeout=25):
         shot('wallet_sign_screen')
         tap('^(AUTHORIZE|SIGN|APPROVE|SEND|SIGN AND SEND)$')
+    # FakeWallet then asks how to "send"; a real wallet submits to mainnet here.
+    if find('^SIMULATE SUBMITTED$', timeout=10):
+        shot('wallet_send_screen')
+        tap('^SIMULATE SUBMITTED$')
     time.sleep(6)
     shot('after_sign')
     back()
@@ -264,6 +268,11 @@ try:
     time.sleep(2)
     adb('shell', 'input', 'keyevent', '3')
     time.sleep(3)
+    for _ in range(3):
+        if find("owned what you bought", timeout=3):
+            break
+        adb('shell', 'input', 'swipe', '900', '1200', '150', '1200', '300')
+        time.sleep(2)
     shot('widget_on_home')
     adb('shell', 'am', 'start', '-n', f'{PKG}/app.spotted.MainActivity')
     time.sleep(2)
@@ -273,10 +282,12 @@ except SystemExit as e:
 SOFT = False
 
 print('camera')
+adb('shell', 'am', 'start', '-n', f'{PKG}/app.spotted.MainActivity')
+time.sleep(2)
 for _ in range(3):
-    back()
     if find('Scan a receipt', timeout=3):
         break
+    back()
 tap('^Product$', timeout=10)
 time.sleep(8)
 shot('camera_product')
