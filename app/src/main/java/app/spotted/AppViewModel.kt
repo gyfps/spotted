@@ -326,6 +326,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var quoteJob: Job? = null
 
     fun openBuy(t: String, usd: Double) {
+        val q = market.value.c[t]
+        if (q != null && q.liq <= 0L && q.prem == null) return // no Solana pool: the company page explains
         _buy.value = BuyState(t, usd.coerceAtLeast(1.0), pay = if (_wallet.value.seeker) "SKR" else "USDC")
         requestQuote()
     }
