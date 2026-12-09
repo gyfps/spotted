@@ -16,7 +16,7 @@ An Android app for the Solana Seeker, built for the *Long Tail* hackathon (CoinG
 | No phone? | `spotted-emulator.apk` in the same release runs on an x86_64 Android emulator. Install Solana Mobile's [FakeWallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases) to connect and sign without funds. |
 | What is live | CoinGecko market data (daily file + live GeckoTerminal prices), Jupiter quotes and swap transactions on **mainnet**, signing over Mobile Wallet Adapter, Open Food Facts lookups. A real buy spends real USDC, SOL or SKR from your wallet: $1 of SOL is enough to try it: when a wallet connects, the buy switches to an amount and currency it can pay, and the app says so before you sign. |
 | What is a sample | The six bundled receipts (rendered by [`scripts/make_samples.py`](scripts/make_samples.py)). In the demo video the wallet is FakeWallet, so the swap is signed but not sent. |
-| Evidence | Every push builds the APK, runs the [unit tests](app/src/test/java/app/spotted/core/ReceiptParserTest.kt) and an [end-to-end run on an emulator](scripts/e2e.py) ([CI](https://github.com/gyfps/spotted/actions/workflows/android.yml)); screenshots of each step are pushed to the [`e2e` branch](https://github.com/gyfps/spotted/tree/e2e). |
+| Evidence | Every push builds the APK, runs the [unit tests](app/src/test/java/app/spotted/core/ReceiptParserTest.kt) and an [end-to-end run on an emulator](scripts/e2e.py) ([CI](https://github.com/gyfps/spotted/actions/workflows/android.yml)); screenshots of each step are pushed to the [`e2e` branch](https://github.com/gyfps/spotted/tree/e2e). Real paper too: 25 photos of real receipts from public GitHub repositories (Walmart, Costco, Sam's Club, Whole Foods) are read by ML Kit on an emulator and [replayed as a unit test](app/src/test/java/app/spotted/core/CorpusReplayTest.kt); the store and the total come out right on all 25. |
 | No key in the app | CoinGecko's Pro API is called by a scheduled GitHub Action (the key is a repository secret) that publishes [`data/market.json`](data/market.json); the APK only reads that file and keyless endpoints. |
 
 ## The idea, measured
@@ -86,7 +86,9 @@ company ──Jupiter quote (USDC, SOL or SKR → tokenized stock)──► Seek
 ```
 
 - **Brand map.** [`data/brands.json`](data/brands.json) maps what people buy to who earns it: products (Sprite, Pampers, Gatorade, Ozempic, Marlboro…), stores and services (Walmart, Sam's Club, McDonald's, Uber Eats, Netflix, Starlink, Claude…) and card networks. Ordinary words that are also brands (*Apple*, *Always*, *Dawn*) only count in a receipt's header or on a product label, so a line of "APPLES GALA" stays fruit.
-- **Parsing receipts from the real world:** labels and prices are separate OCR boxes, so rows are rebuilt by height; US and European number formats (`1,234.50` / `1.234,50`), day-first or month-first dates, trailing tax codes, quantities, and OCR slips in store names ("dALMART" → Walmart) and brands ("0ZEMPIC" → Ozempic).
+- **Parsing receipts from the real world:** labels and prices are separate OCR boxes, so rows are rebuilt by height; US and European number formats (`1,234.50` / `1.234,50`), day-first or month-first dates, trailing tax codes, quantities, and OCR slips in store names ("dALMART" → Walmart) and brands ("0ZEMPIC" → Ozempic), prices with stray marks glued on ("TOTAL 26.60lo"), and a total rebuilt from subtotal and tax when the TOTAL line is smudged.
+- **When the logo is unreadable:** store logos are pictures and often OCR as noise ("COSTS" for COSTCO), so each chain is also recognised by its own boilerplate: Walmart's `ST# … OP#` and `TC#` lines, Costco's `KS` items and "Bottom of Basket", Whole Foods' `TAX … BAL`.
+- **The barcode number names the maker:** Walmart prints each item's UPC next to a cryptic name, and its first six digits are the maker's GS1 company prefix. `DAUN ORIG 003700011045` is Dawn, so P&G; `PAPER TOWEL 003700074637` is Bounty, P&G again.
 - **Everything stays on the phone:** scans and the shadow portfolio are a JSON file in app storage. The only network calls are market data, Open Food Facts (barcode lookups), Jupiter and Solana RPC.
 
 Code map: [`core/`](app/src/main/java/app/spotted/core) (catalog, receipt parser, shadow portfolio: plain Kotlin, unit-tested), [`scan/`](app/src/main/java/app/spotted/scan) (ML Kit, Open Food Facts), [`chain/`](app/src/main/java/app/spotted/chain) (Jupiter, RPC), [`ui/`](app/src/main/java/app/spotted/ui) (Compose), [`widget/`](app/src/main/java/app/spotted/widget), [`work/`](app/src/main/java/app/spotted/work).
@@ -130,7 +132,8 @@ node scripts/build-data.mjs     # refresh market data (or use the committed snap
 - The tokens are tokenized shares issued by Backed (xStocks), Backpack and Ondo Global Markets; they are not offered to US persons. Spotted shows prices and builds swaps; it is not investment advice.
 - The shadow portfolio buys at the daily close of the token on CoinGecko, which tracks but is not identical to the listed share.
 - The brand map covers the 75 companies that have a tokenized stock on Solana (Costco, Starbucks, Nike, Disney, Chipotle, Temu and Spotify among them). Money spent elsewhere is shown as "went to companies without a tokenized stock yet".
-- OCR on crumpled or faded receipts will miss lines; the reprint shows exactly what was read.
+- OCR on crumpled or faded receipts will miss lines; the reprint shows exactly what was read, and any line can be reassigned with a tap.
+- On real receipts most item names are store abbreviations ("FF BS BREAST", "HATH BXR 3PK"). Spotted names the brands it can be sure of, by name or by barcode prefix, and leaves the rest with the store rather than guess.
 
 ## Credits
 
