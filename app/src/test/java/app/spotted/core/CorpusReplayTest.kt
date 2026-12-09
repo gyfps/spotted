@@ -74,4 +74,15 @@ class CorpusReplayTest {
         misses.forEach { println("  miss $it") }
         assertEquals(misses.joinToString("\n"), 0, misses.size)
     }
+
+    @Test fun `barcode numbers on real receipts name the maker`() {
+        val pg = parse("esther556_14").hits.firstOrNull { it.t == "PG" }  // DAUN ORIG 003700011045 (Dawn)
+        assertEquals(5.97, pg!!.amount, 0.001)
+        val p = ReceiptParser(catalog)
+        assertEquals("PG", p.upcMaker("PAPER TOWEL  003700074637  18.97 X"))
+        assertEquals("PEP", p.upcMaker("DORITOS NACH0 002840009089 F  4.98 N"))
+        assertEquals("WMT", p.upcMaker("GV 2% MILK  007874235186F  3.48 N"))
+        assertEquals(null, p.upcMaker("BANANAS  000000004011 KF  1.42 N"))
+        assertEquals(null, p.upcMaker("TC# 5679 8348 6485 7828 2003"))
+    }
 }

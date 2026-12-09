@@ -88,6 +88,7 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
             // The store's own brands may be ordinary words (Husky, Great Value); count them for the store.
             val m = matches.firstOrNull { it.company.kind != "card" }
                 ?: merchantT?.let { mt -> catalog.match(row.text, allowWeak = true).firstOrNull { it.company.t == mt } }
+                ?: upcMaker(row.text)?.let { t -> catalog.byTicker[t]?.let { Catalog.Match(it, "UPC") } }
                 ?: return@forEachIndexed
             out[i] = row.copy(t = m.company.t, role = if (m.company.t == merchantT) "store" else "item")
             if (m.company.t == merchantT) return@forEachIndexed // store brands are the store's money
@@ -164,6 +165,34 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
     }
 
     // OCR misreads it often ("SUBIOAL", "SUBT0TAL").
+    /**
+     * Walmart and others print each item's barcode number next to its short name ("DAUN ORIG 003700011045"),
+     * and the first six digits of a UPC name the maker (GS1 company prefix). That finds P&G in "DAUN ORIG"
+     * and "PAPER TOWEL", where the name alone says nothing.
+     */
+    fun upcMaker(text: String): String? {
+        for (m in upcToken.findAll(text.uppercase())) {
+            var d = m.value.replace('O', '0')
+            if (d.length == 13 && d.startsWith("0")) d = d.substring(1)          // EAN-13 of a US product
+            if (d.length == 12 && d.startsWith("00")) d = d.substring(1)         // Walmart: a 0, then the UPC without its check digit
+            if (d.length < 11) continue
+            upcPrefixes[d.take(6)]?.let { return it }
+        }
+        return null
+    }
+
+    private val upcToken = Regex("""(?<![0-9A-Z])[0O][0-9O]{10,12}(?![0-9])""")
+    private val upcPrefixes = mapOf(
+        "037000" to "PG",                                                   // Procter & Gamble
+        "049000" to "KO", "025000" to "KO",                                 // Coca-Cola, Minute Maid
+        "012000" to "PEP", "028400" to "PEP", "030000" to "PEP", "052000" to "PEP", // Pepsi, Frito-Lay, Quaker, Gatorade
+        "078742" to "WMT", "068113" to "WMT", "060383" to "WMT",           // Great Value, Equate, Great Value Canada
+        "096619" to "COST",                                                 // Kirkland Signature
+        "070074" to "ABT",                                                  // Abbott (Ensure, Similac)
+        "041333" to "BRK",                                                  // Duracell
+        "762111" to "SBUX",                                                 // Starbucks coffee
+    )
+
     private val subtotalWord = Regex("""\b(SUB ?TOTAL|SUBTOTAAL|SUB ?[A-Z0-9]{2,4}AL)\b""")
     private val tenderWord = Regex("""\b(TEND|TENDER|CASH|DEBIT|CREDIT|CHANGE|VISA|MASTERCARD|AMEX)\b""")
     private val taxWord = Regex("""\b(TAX|IVA|VAT|GST|HST|PST)\b""")
