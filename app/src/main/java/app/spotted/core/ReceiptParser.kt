@@ -45,24 +45,30 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
         val date = rows.firstNotNullOfOrNull { findDate(it.text, currency) }
 
         val totalIdx = totalRow(rows)
-        val total = totalIdx?.let { rows[it].amount }
+        val subIdx = rows.indexOfFirst { it.amount != null && subtotalWord.containsMatchIn(Catalog.normalize(it.label)) }.takeIf { it >= 0 }
+        // When the TOTAL line is unreadable (smudged, "TOTAL 50.(0"), subtotal plus tax still gives it.
+        val total = totalIdx?.let { rows[it].amount } ?: subIdx?.let { impliedTotal(rows, it) }
         val firstPriced = rows.indexOfFirst { it.amount != null && !isMeta(it.label) }.let { if (it < 0) rows.size else it }
         val headerEnd = minOf(max(firstPriced, 1), 8)
 
         // The store: a name in the header (weak terms allowed there), else a store or service named anywhere.
         val merchant: Catalog.Match? = (0 until minOf(headerEnd, rows.size)).firstNotNullOfOrNull { i ->
             catalog.match(rows[i].text, allowWeak = true).firstOrNull { it.company.kind != "card" }
+        } ?: (0 until minOf(headerEnd, rows.size) - 1).firstNotNullOfOrNull { i ->
+            // A logo OCR'd as two lines ("WHOLE" / "FOODS").
+            catalog.match(rows[i].text + " " + rows[i + 1].text, allowWeak = false).firstOrNull { it.company.kind == "store" }
         } ?: (0 until minOf(headerEnd, rows.size, 3)).firstNotNullOfOrNull { i -> catalog.fuzzyStore(rows[i].text) }
         ?: rows.asSequence()
             .filter { it.amount == null }
             .flatMap { catalog.match(it.text, allowWeak = false).asSequence() }
             .firstOrNull { it.company.kind == "store" || it.company.kind == "service" }
+        ?: storeBySignature(rows)
         val merchantT = merchant?.company?.t
 
         val out = rows.toMutableList()
         val items = LinkedHashMap<String, Pair<MutableList<String>, Double>>()
         val cards = LinkedHashSet<String>()
-        val itemEnd = totalIdx ?: rows.size
+        val itemEnd = totalIdx ?: subIdx ?: rows.size
 
         rows.forEachIndexed { i, row ->
             val inHeader = i < headerEnd
@@ -135,12 +141,14 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
 
     // ---- amounts ----
 
+    private val gluedTail = Regex("""(\d[.,]\d{2})[A-Za-z]{1,8}$""")
     private val trailingCodes = Regex("""(\s+[A-Z*#]{1,2}|\s*[*])+$""")
     private val priceAtEnd = Regex("""(-)?\s?[$€£]?\s?(-)?(\d{1,5}(?:[.,]\d{3})*[.,]\d{2})\s?(?:[$€£]|EUR|USD|GBP)?(-)?$""")
     private val leadingQty = Regex("""^\s*(\d{1,3}\s*[xX@]\s+|\d{1,3}\s*@\s*|\d{1,2}\s+(?=[A-Za-z]))""")
 
     fun splitAmount(text: String): Pair<String, Double?> {
-        val t = text.trim().replace(trailingCodes, "").trim()
+        // OCR glues stray marks to the last price ("26.60lo", "35.05Gtel"): drop letters right after it.
+        val t = text.trim().replace(gluedTail, "$1").replace(trailingCodes, "").trim()
         val m = priceAtEnd.find(t) ?: return text.trim() to null
         val neg = m.groupValues[1].isNotEmpty() || m.groupValues[2].isNotEmpty() || m.groupValues[4].isNotEmpty()
         val value = parseNumber(m.groupValues[3]) ?: return text.trim() to null
@@ -155,6 +163,42 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
         return "$whole.${s.substring(lastSep + 1)}".toDoubleOrNull()
     }
 
+    private val subtotalWord = Regex("""\b(SUB ?TOTAL|SUBTOTAAL)\b""")
+    private val tenderWord = Regex("""\b(TEND|TENDER|CASH|DEBIT|CREDIT|CHANGE|VISA|MASTERCARD|AMEX)\b""")
+    private val taxWord = Regex("""\b(TAX|IVA|VAT|GST|HST|PST)\b""")
+    /** Whole Foods prints the total as "**** TAX .93 BAL 45.44". */
+    private val taxThenBalance = Regex("""\bTAX\b.*\bBAL\b""")
+
+    /** Subtotal plus the first tax line printed under it (receipts that also print TOTAL TAX are not double counted). */
+    private fun impliedTotal(rows: List<Row>, subIdx: Int): Double? {
+        val sub = rows[subIdx].amount ?: return null
+        val after = rows.drop(subIdx + 1).take(8)
+        val taxRows = after.takeWhile { !tenderWord.containsMatchIn(Catalog.normalize(it.label)) }
+            .filter { it.amount != null && taxWord.containsMatchIn(Catalog.normalize(it.label)) }
+        val tax = taxRows.firstOrNull { Catalog.normalize(it.label).contains("TOTAL TAX") }?.amount ?: taxRows.sumOf { it.amount!! }
+        return round2(sub + if (tax in 0.0..sub * 0.25) tax else 0.0)
+    }
+
+    /**
+     * Store logos are pictures and often OCR badly ("COSTS" for COSTCO), but each chain prints its own
+     * boilerplate. Two different fingerprints of the same chain name the store.
+     */
+    private fun storeBySignature(rows: List<Row>): Catalog.Match? {
+        val text = rows.map { it.text.uppercase() }
+        val best = signatures.mapNotNull { (t, pats) ->
+            val n = pats.count { p -> text.any { p.containsMatchIn(it) } }
+            if (n >= 2) catalog.byTicker[t]?.let { it to n } else null
+        }.maxByOrNull { it.second } ?: return null
+        return Catalog.Match(best.first, "receipt layout")
+    }
+
+    private val signatures: Map<String, List<Regex>> = mapOf(
+        "WMT" to listOf("""\bTC# ?\d""", """\bST# ?\d.*\bOP# ?\d""", """ITEMS SOLD""", """^GV """, """WAL ?MART\.?COM""", """SAVE MONEY\. ?LIVE BETTER""", """LOW PRICES YOU CAN TRUST"""),
+        "COST" to listOf("""^(E\s+)?\d{4,7} KS """, """\bWHSE""", """TOTAL NUMBER OF ITEMS SOLD""", """BOTTOM OF BASKET""", """\bMEMBER \d{6,}""", """INSTANT SAVINGS"""),
+        "AMZN" to listOf("""\bTAX\b.*\bBAL\b""", """WHOLE ?FOODS""", """WFM""", """PRIME MEMBER""", """AMAZON"""),
+        "HD" to listOf("""HOMEDEPOT\.COM""", """PRO ?XTRA""", """HOME DEPOT"""),
+    ).mapValues { (_, l) -> l.map { Regex(it) } }
+
     private val totalWords = Regex("""\b(TOTAL|TOTAAL|TOTALE|SUMME|IMPORTE|A PAGAR|BALANCE DUE|AMOUNT DUE|TOTAL DUE|GRAND TOTAL|MONTANT)\b""")
     private val notTotal = Regex("""\b(SUB ?TOTAL|SUBTOTAAL|TOTAL (TAX|SAVINGS|SAVED|ITEMS|DISCOUNT)|ITEMS|ARTICULOS|ARTÍCULOS|IVA|VAT|TAX|AHORRO|DESCUENTO|BASE)\b""")
     private val metaWords = Regex("""\b(SUB ?TOTAL|TOTAL|TAX|IVA|VAT|CASH|CHANGE|CAMBIO|EFECTIVO|ENTREGADO|TENDER|TENDERED|DEBIT|CREDIT|CARD|TARJETA|VISA|MASTERCARD|AMEX|BALANCE|SAVINGS|AHORRO|DESCUENTO|DISCOUNT|COUPON|TIP|PROPINA|ROUND|REDONDEO|AUTH|APPROVED|AID|TC|REF|BASE|NET|PAID|PAGADO|IMPORTE|A PAGAR)\b""")
@@ -164,7 +208,7 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
     fun totalRow(rows: List<Row>): Int? {
         val cands = rows.withIndex().filter { (_, r) ->
             val n = Catalog.normalize(r.label)
-            r.amount != null && r.amount > 0 && totalWords.containsMatchIn(n) && !notTotal.containsMatchIn(n)
+            r.amount != null && r.amount > 0 && (totalWords.containsMatchIn(n) && !notTotal.containsMatchIn(n) || taxThenBalance.containsMatchIn(n))
         }
         return cands.maxByOrNull { it.value.amount!! }?.index
     }
