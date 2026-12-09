@@ -79,6 +79,8 @@ data class BuyState(
     val error: String? = null,
     val sig: String? = null,
     val confirmed: Boolean = false,
+    /** Set when the amount or currency was changed to what the connected wallet can pay. */
+    val fitted: String? = null,
 )
 
 /** What the live product camera is looking at. */
@@ -165,6 +167,32 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // Seeker owners pay in SKR by default.
             _buy.update { if (it != null && it.quote == null && it.pay == "USDC") it.copy(pay = "SKR") else it }
         }
+        fitToWallet()
+    }
+
+    /** Dollars the wallet can spend in each currency (a little SOL is kept for fees). */
+    private fun spendable(w: Wallet): Map<String, Double> = mapOf(
+        "USDC" to (w.balances[Mints.USDC] ?: 0.0),
+        "SOL" to ((w.sol - 0.006).coerceAtLeast(0.0) * (market.value.sol ?: 0.0)),
+        "SKR" to ((w.balances[Mints.SKR] ?: 0.0) * (market.value.skr ?: 0.0)),
+    )
+
+    /**
+     * If the open buy is more than the wallet holds, switch to a currency and amount it can pay, so a
+     * freshly connected wallet goes straight to a buy it can sign. Nothing changes if it can't afford $1.
+     */
+    private fun fitToWallet() {
+        val w = _wallet.value
+        val b = _buy.value ?: return
+        if (!w.loaded || b.sig != null || b.step != null) return
+        val can = spendable(w)
+        if ((can[b.pay] ?: 0.0) >= b.usd * 1.02) return
+        val (pay, most) = can.maxBy { it.value }
+        val usd = if (most >= b.usd * 1.02) b.usd else listOf(25.0, 10.0, 5.0, 1.0).firstOrNull { most >= it * 1.02 } ?: return
+        if (pay == b.pay && usd == b.usd) return
+        _buy.value = b.copy(pay = pay, usd = usd, quote = null, error = null,
+            fitted = "Set to ${if (usd % 1.0 == 0.0) "$" + usd.toInt() else "$" + String.format(java.util.Locale.US, "%.2f", usd)} in $pay: what this wallet can pay.")
+        requestQuote()
     }
 
     /** Tokenized stocks the connected wallet really holds: ticker -> amount of tokens. */
@@ -337,10 +365,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         _buy.value = BuyState(t, usd.coerceAtLeast(1.0), pay = pay)
         requestQuote()
+        fitToWallet()
     }
     fun closeBuy() { quoteJob?.cancel(); _buy.value = null }
-    fun setBuyAmount(usd: Double) { _buy.update { it?.copy(usd = usd, quote = null, error = null, sig = null) }; requestQuote() }
-    fun setPay(pay: String) { _buy.update { it?.copy(pay = pay, quote = null, error = null, sig = null) }; requestQuote() }
+    fun setBuyAmount(usd: Double) { _buy.update { it?.copy(usd = usd, quote = null, error = null, sig = null, fitted = null) }; requestQuote() }
+    fun setPay(pay: String) { _buy.update { it?.copy(pay = pay, quote = null, error = null, sig = null, fitted = null) }; requestQuote() }
 
     private fun payAmountAtomic(b: BuyState): Long = when (b.pay) {
         "SKR" -> ((b.usd / (market.value.skr ?: 0.0086)) * 1_000_000).roundToLong()
@@ -397,6 +426,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val have = when (pay) { "SOL" -> w.sol; else -> w.balances[Mints.payMint(pay)] ?: 0.0 }
         val need = atomic / Mints.payUnit(pay) + if (pay == "SOL") 0.003 else 0.0
         if (have >= need) return null
+        if (spendable(w).values.all { it < 1.02 }) return "This wallet has less than $1 in USDC, SOL or SKR. Add about $2 of SOL to try a real buy; you can still sign to see the flow."
         val hint = if (pay != "SOL" && w.sol > 0.01) " Try paying with SOL." else ""
         return "Not enough $pay: this needs ${app.spotted.ui.tokens(need)}, the wallet has ${app.spotted.ui.tokens(have)}.$hint"
     }

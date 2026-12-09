@@ -235,6 +235,7 @@ private fun BuySheet(vm: AppViewModel, c: Company, activity: ComponentActivity, 
                 "Thin market: ${compact(liq.toDouble())} of ${c.sym} liquidity on Solana (GeckoTerminal). Keep buys small.",
                 style = Type.Small, color = Ink.Down, modifier = Modifier.padding(top = 6.dp),
             )
+            s.fitted?.let { Text(it, style = Type.Small, color = Ink.Ink, modifier = Modifier.padding(top = 6.dp)) }
             if (wallet.seeker) Text("Seeker Genesis Token found: SKR is your default.", style = Type.Small, color = Ink.Faded, modifier = Modifier.padding(top = 6.dp))
             if (wallet.loaded) {
                 val usdc = wallet.balances[app.spotted.chain.Mints.USDC] ?: 0.0

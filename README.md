@@ -14,10 +14,10 @@ An Android app for the Solana Seeker, built for the *Long Tail* hackathon (CoinG
 |---|---|
 | Try it in 30 seconds | Install [`spotted.apk`](https://github.com/gyfps/spotted/releases/latest/download/spotted.apk), open it, tap **Try a sample receipt**. Six sample receipts are bundled (Walmart, McDonald's, a pharmacy, a tilted photo of a Home Depot receipt, an Uber Eats e-mail, Costco); they go through the same on-device OCR as a photo. |
 | No phone? | `spotted-emulator.apk` in the same release runs on an x86_64 Android emulator. Install Solana Mobile's [FakeWallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases) to connect and sign without funds. |
-| What is live | CoinGecko market data (daily file + live GeckoTerminal prices), Jupiter quotes and swap transactions on **mainnet**, signing over Mobile Wallet Adapter, Open Food Facts lookups. A real buy spends real USDC, SOL or SKR from your wallet: $1 of SOL is enough to try it (the app warns, before you sign, if the wallet can't cover the amount). |
+| What is live | CoinGecko market data (daily file + live GeckoTerminal prices), Jupiter quotes and swap transactions on **mainnet**, signing over Mobile Wallet Adapter, Open Food Facts lookups. A real buy spends real USDC, SOL or SKR from your wallet: $1 of SOL is enough to try it: when a wallet connects, the buy switches to an amount and currency it can pay, and the app says so before you sign. |
 | What is a sample | The six bundled receipts (rendered by [`scripts/make_samples.py`](scripts/make_samples.py)). In the demo video the wallet is FakeWallet, so the swap is signed but not sent. |
 | Evidence | Every push builds the APK, runs the [unit tests](app/src/test/java/app/spotted/core/ReceiptParserTest.kt) and an [end-to-end run on an emulator](scripts/e2e.py) ([CI](https://github.com/gyfps/spotted/actions/workflows/android.yml)); screenshots of each step are pushed to the [`e2e` branch](https://github.com/gyfps/spotted/tree/e2e). |
-| No key in the app | CoinGecko is called by a scheduled GitHub Action that publishes [`data/market.json`](data/market.json); the APK only reads that file and keyless endpoints. |
+| No key in the app | CoinGecko's Pro API is called by a scheduled GitHub Action (the key is a repository secret) that publishes [`data/market.json`](data/market.json); the APK only reads that file and keyless endpoints. |
 
 ## The idea, measured
 
