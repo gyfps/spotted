@@ -163,7 +163,8 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
         return "$whole.${s.substring(lastSep + 1)}".toDoubleOrNull()
     }
 
-    private val subtotalWord = Regex("""\b(SUB ?TOTAL|SUBTOTAAL)\b""")
+    // OCR misreads it often ("SUBIOAL", "SUBT0TAL").
+    private val subtotalWord = Regex("""\b(SUB ?TOTAL|SUBTOTAAL|SUB ?[A-Z0-9]{2,4}AL)\b""")
     private val tenderWord = Regex("""\b(TEND|TENDER|CASH|DEBIT|CREDIT|CHANGE|VISA|MASTERCARD|AMEX)\b""")
     private val taxWord = Regex("""\b(TAX|IVA|VAT|GST|HST|PST)\b""")
     /** Whole Foods prints the total as "**** TAX .93 BAL 45.44". */
@@ -186,7 +187,9 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
     private fun storeBySignature(rows: List<Row>): Catalog.Match? {
         val text = rows.map { it.text.uppercase() }
         val best = signatures.mapNotNull { (t, pats) ->
-            val n = pats.count { p -> text.any { p.containsMatchIn(it) } }
+            val rowsHit = pats.map { p -> text.count { p.containsMatchIn(it) } }
+            // Distinct fingerprints, plus one when a single one repeats down the receipt (Costco's "KS" items).
+            val n = rowsHit.count { it > 0 } + if (rowsHit.any { it >= 3 }) 1 else 0
             if (n >= 2) catalog.byTicker[t]?.let { it to n } else null
         }.maxByOrNull { it.second } ?: return null
         return Catalog.Match(best.first, "receipt layout")
@@ -194,7 +197,7 @@ class ReceiptParser(private val catalog: Catalog, private val today: LocalDate =
 
     private val signatures: Map<String, List<Regex>> = mapOf(
         "WMT" to listOf("""\bTC# ?\d""", """\bST# ?\d.*\bOP# ?\d""", """ITEMS SOLD""", """^GV """, """WAL ?MART\.?COM""", """SAVE MONEY\. ?LIVE BETTER""", """LOW PRICES YOU CAN TRUST"""),
-        "COST" to listOf("""^(E\s+)?\d{4,7} KS """, """\bWHSE""", """TOTAL NUMBER OF ITEMS SOLD""", """BOTTOM OF BASKET""", """\bMEMBER \d{6,}""", """INSTANT SAVINGS"""),
+        "COST" to listOf("""^(E\s+)?\d{4,7} KS """, """\bWHSE""", """TOTAL NUMBER OF ITEMS SOLD""", """BOTT?[O0I]M [O0]F BASKET""", """ITEM COUNT \d""", """\bMEMBER \d{6,}""", """INSTANT SAVINGS"""),
         "AMZN" to listOf("""\bTAX\b.*\bBAL\b""", """WHOLE ?FOODS""", """WFM""", """PRIME MEMBER""", """AMAZON"""),
         "HD" to listOf("""HOMEDEPOT\.COM""", """PRO ?XTRA""", """HOME DEPOT"""),
     ).mapValues { (_, l) -> l.map { Regex(it) } }
