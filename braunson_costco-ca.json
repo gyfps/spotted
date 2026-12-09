@@ -1,0 +1,273 @@
+{
+ "file": "braunson_costco-ca.jpg",
+ "lines": [
+  {
+   "text": "COSTCO WHOLESALE",
+   "left": 151,
+   "top": 43,
+   "right": 379,
+   "bottom": 67,
+   "angle": 1.1385821104049683
+  },
+  {
+   "text": "St. Catharines #536",
+   "left": 107,
+   "top": 76,
+   "right": 378,
+   "bottom": 101,
+   "angle": 1.013486385345459
+  },
+  {
+   "text": "3711 Postal Rd, ON L2T OB9",
+   "left": 63,
+   "top": 109,
+   "right": 435,
+   "bottom": 137,
+   "angle": 1.036329984664917
+  },
+  {
+   "text": "E 1052467 KS ORG EGGS 24CT",
+   "left": 33,
+   "top": 175,
+   "right": 420,
+   "bottom": 204,
+   "angle": 1.0020982027053833
+  },
+  {
+   "text": "1180000 KS BATH TISSUE",
+   "left": 77,
+   "top": 211,
+   "right": 391,
+   "bottom": 238,
+   "angle": 1.2414027452468872
+  },
+  {
+   "text": "TPD\/1180000",
+   "left": 74,
+   "top": 246,
+   "right": 230,
+   "bottom": 269,
+   "angle": 1.186147928237915
+  },
+  {
+   "text": "E 30669 BANANAS",
+   "left": 31,
+   "top": 279,
+   "right": 289,
+   "bottom": 303,
+   "angle": 0.5880719423294067
+  },
+  {
+   "text": "1600296 TIDE PODS 81CT",
+   "left": 75,
+   "top": 314,
+   "right": 387,
+   "bottom": 340,
+   "angle": 0.9595675468444824
+  },
+  {
+   "text": "1101 ROTISSERIE CHKN",
+   "left": 117,
+   "top": 349,
+   "right": 403,
+   "bottom": 374,
+   "angle": 1.0394495725631714
+  },
+  {
+   "text": "SUBTOTAL",
+   "left": 173,
+   "top": 383,
+   "right": 283,
+   "bottom": 406,
+   "angle": 1.5457370281219482
+  },
+  {
+   "text": "(A) HST 13%",
+   "left": 113,
+   "top": 415,
+   "right": 258,
+   "bottom": 441,
+   "angle": 0.6143310070037842
+  },
+  {
+   "text": "**** TOTAL",
+   "left": 100,
+   "top": 446,
+   "right": 241,
+   "bottom": 473,
+   "angle": 3.184915781021118
+  },
+  {
+   "text": "INTERAC",
+   "left": 27,
+   "top": 517,
+   "right": 123,
+   "bottom": 538,
+   "angle": 0.6251199245452881
+  },
+  {
+   "text": "APPROVED",
+   "left": 213,
+   "top": 521,
+   "right": 327,
+   "bottom": 542,
+   "angle": 0.8240095973014832
+  },
+  {
+   "text": "9.99",
+   "left": 496,
+   "top": 187,
+   "right": 551,
+   "bottom": 207,
+   "angle": 0
+  },
+  {
+   "text": "24.99 A",
+   "left": 481,
+   "top": 221,
+   "right": 580,
+   "bottom": 241,
+   "angle": 0
+  },
+  {
+   "text": "5.00-A",
+   "left": 480,
+   "top": 253,
+   "right": 563,
+   "bottom": 275,
+   "angle": -0.5531672239303589
+  },
+  {
+   "text": "TOTAL NUMBER OF ITEMS SOLD = 5",
+   "left": 25,
+   "top": 550,
+   "right": 456,
+   "bottom": 579,
+   "angle": 1.1636172533035278
+  },
+  {
+   "text": "2.19",
+   "left": 494,
+   "top": 289,
+   "right": 548,
+   "bottom": 309,
+   "angle": 0
+  },
+  {
+   "text": "29.99 A",
+   "left": 479,
+   "top": 323,
+   "right": 578,
+   "bottom": 343,
+   "angle": 0
+  },
+  {
+   "text": "7.99",
+   "left": 493,
+   "top": 357,
+   "right": 548,
+   "bottom": 377,
+   "angle": 0
+  },
+  {
+   "text": "70.15",
+   "left": 434,
+   "top": 389,
+   "right": 502,
+   "bottom": 409,
+   "angle": 1.0657395124435425
+  },
+  {
+   "text": "6.50",
+   "left": 448,
+   "top": 424,
+   "right": 503,
+   "bottom": 444,
+   "angle": 0
+  },
+  {
+   "text": "76.65",
+   "left": 433,
+   "top": 458,
+   "right": 502,
+   "bottom": 478,
+   "angle": 0
+  }
+ ],
+ "merchant": "Costco",
+ "total": 76.65,
+ "currency": "$",
+ "unmatched": 0,
+ "hits": [
+  {
+   "t": "COST",
+   "amount": 46.66,
+   "role": "store",
+   "labels": []
+  },
+  {
+   "t": "PG",
+   "amount": 29.99,
+   "role": "item",
+   "labels": [
+    "1600296 TIDE PODS 81CT"
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "text": "COSTCO WHOLESALE",
+   "t": "COST",
+   "role": "store"
+  },
+  {
+   "text": "St. Catharines #536"
+  },
+  {
+   "text": "3711 Postal Rd, ON L2T OB9"
+  },
+  {
+   "text": "E 1052467 KS ORG EGGS 24CT  9.99",
+   "amount": 9.99
+  },
+  {
+   "text": "1180000 KS BATH TISSUE  24.99 A",
+   "amount": 24.99
+  },
+  {
+   "text": "TPD\/1180000  5.00-A"
+  },
+  {
+   "text": "E 30669 BANANAS  2.19",
+   "amount": 2.19
+  },
+  {
+   "text": "1600296 TIDE PODS 81CT  29.99 A",
+   "amount": 29.99,
+   "t": "PG",
+   "role": "item"
+  },
+  {
+   "text": "1101 ROTISSERIE CHKN  7.99",
+   "amount": 7.99
+  },
+  {
+   "text": "SUBTOTAL  70.15",
+   "amount": 70.15
+  },
+  {
+   "text": "(A) HST 13%  6.50",
+   "amount": 6.5
+  },
+  {
+   "text": "**** TOTAL  76.65",
+   "amount": 76.65
+  },
+  {
+   "text": "INTERAC  APPROVED"
+  },
+  {
+   "text": "TOTAL NUMBER OF ITEMS SOLD = 5"
+  }
+ ]
+}

@@ -1,0 +1,438 @@
+{
+ "file": "esther556_12.jpg",
+ "lines": [
+  {
+   "text": "WAL·MART",
+   "left": 222,
+   "top": 222,
+   "right": 538,
+   "bottom": 272,
+   "angle": -0.6398875117301941
+  },
+  {
+   "text": "Save money. Live better.",
+   "left": 238,
+   "top": 288,
+   "right": 518,
+   "bottom": 317,
+   "angle": -0.5710340142250061
+  },
+  {
+   "text": "WE SELL FOR LESS",
+   "left": 289,
+   "top": 336,
+   "right": 437,
+   "bottom": 350,
+   "angle": 0
+  },
+  {
+   "text": "ALWAYS",
+   "left": 336,
+   "top": 352,
+   "right": 388,
+   "bottom": 366,
+   "angle": 0
+  },
+  {
+   "text": "MANAGER DAPHNE SESSION",
+   "left": 260,
+   "top": 364,
+   "right": 464,
+   "bottom": 383,
+   "angle": -0.6213241219520569
+  },
+  {
+   "text": "( 636 ) 536 - 4601",
+   "left": 286,
+   "top": 380,
+   "right": 440,
+   "bottom": 398,
+   "angle": -0.5726970434188843
+  },
+  {
+   "text": "CHESTERFIELD, M0 63005",
+   "left": 260,
+   "top": 396,
+   "right": 455,
+   "bottom": 415,
+   "angle": -0.6891753077507019
+  },
+  {
+   "text": "ST# 2600 OP# 00001855 TE# 17 TR# 03359",
+   "left": 184,
+   "top": 410,
+   "right": 538,
+   "bottom": 433,
+   "angle": -0.772240161895752
+  },
+  {
+   "text": "SW FIGURES 065356920144",
+   "left": 183,
+   "top": 432,
+   "right": 420,
+   "bottom": 448,
+   "angle": 0
+  },
+  {
+   "text": "TÖOTHBRUSH 003500055500",
+   "left": 182,
+   "top": 447,
+   "right": 420,
+   "bottom": 464,
+   "angle": 0
+  },
+  {
+   "text": "SUBTOTAL",
+   "left": 354,
+   "top": 462,
+   "right": 425,
+   "bottom": 480,
+   "angle": -1.9597269296646118
+  },
+  {
+   "text": "WOMEN SLIPPE 009725614790",
+   "left": 179,
+   "top": 480,
+   "right": 420,
+   "bottom": 497,
+   "angle": 0
+  },
+  {
+   "text": "SUBTOTAL",
+   "left": 353,
+   "top": 494,
+   "right": 426,
+   "bottom": 516,
+   "angle": -3.1970083713531494
+  },
+  {
+   "text": "TAX 1 3.100%",
+   "left": 267,
+   "top": 513,
+   "right": 408,
+   "bottom": 532,
+   "angle": -0.5729591846466064
+  },
+  {
+   "text": "TAR 3",
+   "left": 266,
+   "top": 524,
+   "right": 313,
+   "bottom": 545,
+   "angle": 0
+  },
+  {
+   "text": "4.350 %",
+   "left": 349,
+   "top": 524,
+   "right": 413,
+   "bottom": 547,
+   "angle": 3.3636932373046875
+  },
+  {
+   "text": "ACCOUNT #3546",
+   "left": 174,
+   "top": 601,
+   "right": 302,
+   "bottom": 617,
+   "angle": 0
+  },
+  {
+   "text": "APPROVAL #007190",
+   "left": 172,
+   "top": 617,
+   "right": 331,
+   "bottom": 635,
+   "angle": 0.5279096364974976
+  },
+  {
+   "text": "TOTAL",
+   "left": 383,
+   "top": 549,
+   "right": 428,
+   "bottom": 564,
+   "angle": 0
+  },
+  {
+   "text": "MCARD TEND",
+   "left": 333,
+   "top": 564,
+   "right": 429,
+   "bottom": 581,
+   "angle": 1.0121400356292725
+  },
+  {
+   "text": "TRANS ID -",
+   "left": 173,
+   "top": 638,
+   "right": 272,
+   "bottom": 654,
+   "angle": 0
+  },
+  {
+   "text": "VALIDATION -",
+   "left": 172,
+   "top": 656,
+   "right": 291,
+   "bottom": 672,
+   "angle": 0
+  },
+  {
+   "text": "PAYMENT SERVICE - A",
+   "left": 172,
+   "top": 671,
+   "right": 361,
+   "bottom": 694,
+   "angle": 0
+  },
+  {
+   "text": "CHANGE DUE",
+   "left": 332,
+   "top": 687,
+   "right": 428,
+   "bottom": 709,
+   "angle": -1.0225377082824707
+  },
+  {
+   "text": "6.63 X",
+   "left": 488,
+   "top": 430,
+   "right": 538,
+   "bottom": 445,
+   "angle": 0
+  },
+  {
+   "text": "0.96 X",
+   "left": 487,
+   "top": 447,
+   "right": 538,
+   "bottom": 463,
+   "angle": 0
+  },
+  {
+   "text": "7.59",
+   "left": 487,
+   "top": 465,
+   "right": 522,
+   "bottom": 480,
+   "angle": 0
+  },
+  {
+   "text": "***CUSTOMER COPY***",
+   "left": 260,
+   "top": 930,
+   "right": 452,
+   "bottom": 953,
+   "angle": -1.2177680730819702
+  },
+  {
+   "text": "9.86 X",
+   "left": 486,
+   "top": 482,
+   "right": 541,
+   "bottom": 497,
+   "angle": 0
+  },
+  {
+   "text": "17.45",
+   "left": 479,
+   "top": 499,
+   "right": 521,
+   "bottom": 514,
+   "angle": 0
+  },
+  {
+   "text": "0.54",
+   "left": 486,
+   "top": 516,
+   "right": 522,
+   "bottom": 531,
+   "angle": 0
+  },
+  {
+   "text": "0.76",
+   "left": 486,
+   "top": 533,
+   "right": 523,
+   "bottom": 547,
+   "angle": 0
+  },
+  {
+   "text": "18.75",
+   "left": 478,
+   "top": 550,
+   "right": 523,
+   "bottom": 565,
+   "angle": 0
+  },
+  {
+   "text": "18.75",
+   "left": 479,
+   "top": 564,
+   "right": 523,
+   "bottom": 582,
+   "angle": 0
+  },
+  {
+   "text": "# ITEMS SOLD 3",
+   "left": 230,
+   "top": 725,
+   "right": 489,
+   "bottom": 765,
+   "angle": -0.5136736035346985
+  },
+  {
+   "text": "TC# 9489 7094 6487 3073 3651",
+   "left": 210,
+   "top": 779,
+   "right": 488,
+   "bottom": 799,
+   "angle": -0.5170856714248657
+  },
+  {
+   "text": "0.00",
+   "left": 492,
+   "top": 692,
+   "right": 531,
+   "bottom": 707,
+   "angle": 0
+  },
+  {
+   "text": "1-Mart exclusive Eagles CD",
+   "left": 243,
+   "top": 852,
+   "right": 503,
+   "bottom": 875,
+   "angle": -0.8861277103424072
+  },
+  {
+   "text": "avallable Dctober 30th!",
+   "left": 239,
+   "top": 873,
+   "right": 469,
+   "bottom": 895,
+   "angle": -0.9635829925537109
+  },
+  {
+   "text": "10\/20\/07 13:48:43",
+   "left": 245,
+   "top": 892,
+   "right": 465,
+   "bottom": 914,
+   "angle": 0
+  }
+ ],
+ "merchant": "Walmart",
+ "total": 18.75,
+ "currency": "$",
+ "unmatched": 0,
+ "hits": [
+  {
+   "t": "WMT",
+   "amount": 18.75,
+   "role": "store",
+   "labels": []
+  }
+ ],
+ "rows": [
+  {
+   "text": "WAL·MART",
+   "t": "WMT",
+   "role": "store"
+  },
+  {
+   "text": "Save money. Live better."
+  },
+  {
+   "text": "WE SELL FOR LESS"
+  },
+  {
+   "text": "ALWAYS"
+  },
+  {
+   "text": "MANAGER DAPHNE SESSION"
+  },
+  {
+   "text": "( 636 ) 536 - 4601"
+  },
+  {
+   "text": "CHESTERFIELD, M0 63005"
+  },
+  {
+   "text": "ST# 2600 OP# 00001855 TE# 17 TR# 03359"
+  },
+  {
+   "text": "SW FIGURES 065356920144  6.63 X",
+   "amount": 6.63
+  },
+  {
+   "text": "TÖOTHBRUSH 003500055500  0.96 X",
+   "amount": 0.96
+  },
+  {
+   "text": "SUBTOTAL  7.59",
+   "amount": 7.59
+  },
+  {
+   "text": "WOMEN SLIPPE 009725614790  9.86 X",
+   "amount": 9.86
+  },
+  {
+   "text": "SUBTOTAL  17.45",
+   "amount": 17.45
+  },
+  {
+   "text": "TAX 1 3.100%  0.54",
+   "amount": 0.54
+  },
+  {
+   "text": "TAR 3  4.350 %  0.76",
+   "amount": 0.76
+  },
+  {
+   "text": "TOTAL  18.75",
+   "amount": 18.75
+  },
+  {
+   "text": "MCARD TEND  18.75",
+   "amount": 18.75
+  },
+  {
+   "text": "ACCOUNT #3546"
+  },
+  {
+   "text": "APPROVAL #007190"
+  },
+  {
+   "text": "TRANS ID -"
+  },
+  {
+   "text": "VALIDATION -"
+  },
+  {
+   "text": "PAYMENT SERVICE - A"
+  },
+  {
+   "text": "CHANGE DUE  0.00",
+   "amount": 0
+  },
+  {
+   "text": "# ITEMS SOLD 3"
+  },
+  {
+   "text": "TC# 9489 7094 6487 3073 3651"
+  },
+  {
+   "text": "1-Mart exclusive Eagles CD"
+  },
+  {
+   "text": "avallable Dctober 30th!"
+  },
+  {
+   "text": "10\/20\/07 13:48:43"
+  },
+  {
+   "text": "***CUSTOMER COPY***"
+  }
+ ]
+}

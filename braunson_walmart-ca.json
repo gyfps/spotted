@@ -1,0 +1,239 @@
+{
+ "file": "braunson_walmart-ca.jpg",
+ "lines": [
+  {
+   "text": "Walmart Supercentre",
+   "left": 118,
+   "top": 42,
+   "right": 391,
+   "bottom": 70,
+   "angle": 1.285077452659607
+  },
+  {
+   "text": "ST. CATHARINES ON L2M 0A1",
+   "left": 84,
+   "top": 74,
+   "right": 432,
+   "bottom": 104,
+   "angle": 0.920261561870575
+  },
+  {
+   "text": "GV MILK 2% 4L",
+   "left": 31,
+   "top": 109,
+   "right": 217,
+   "bottom": 132,
+   "angle": 1.2075527906417847
+  },
+  {
+   "text": "BANANAS",
+   "left": 32,
+   "top": 145,
+   "right": 130,
+   "bottom": 165,
+   "angle": 0
+  },
+  {
+   "text": "EQ IBUPROFEN",
+   "left": 31,
+   "top": 179,
+   "right": 202,
+   "bottom": 200,
+   "angle": 0
+  },
+  {
+   "text": "PAPER TOWEL",
+   "left": 30,
+   "top": 211,
+   "right": 186,
+   "bottom": 232,
+   "angle": 1.0702513456344604
+  },
+  {
+   "text": "006038318609",
+   "left": 262,
+   "top": 113,
+   "right": 433,
+   "bottom": 136,
+   "angle": 0.8586792945861816
+  },
+  {
+   "text": "000000004011",
+   "left": 262,
+   "top": 148,
+   "right": 432,
+   "bottom": 170,
+   "angle": 0.8595253825187683
+  },
+  {
+   "text": "068113172345",
+   "left": 261,
+   "top": 181,
+   "right": 428,
+   "bottom": 204,
+   "angle": 1.153122067451477
+  },
+  {
+   "text": "006038300000",
+   "left": 260,
+   "top": 216,
+   "right": 430,
+   "bottom": 238,
+   "angle": 0.6778615117073059
+  },
+  {
+   "text": "COUPON 6038300000",
+   "left": 29,
+   "top": 245,
+   "right": 272,
+   "bottom": 269,
+   "angle": 1.0815691947937012
+  },
+  {
+   "text": "SUBTOTAL 27.64",
+   "left": 288,
+   "top": 284,
+   "right": 503,
+   "bottom": 307,
+   "angle": 0.7368729114532471
+  },
+  {
+   "text": "HST 13.0000 %",
+   "left": 143,
+   "top": 315,
+   "right": 329,
+   "bottom": 338,
+   "angle": 0.8747127056121826
+  },
+  {
+   "text": "TOTAL",
+   "left": 330,
+   "top": 354,
+   "right": 398,
+   "bottom": 374,
+   "angle": 0
+  },
+  {
+   "text": "# ITEMS SOLD 4",
+   "left": 169,
+   "top": 384,
+   "right": 371,
+   "bottom": 406,
+   "angle": 0.7710840106010437
+  },
+  {
+   "text": "2.59",
+   "left": 447,
+   "top": 322,
+   "right": 502,
+   "bottom": 342,
+   "angle": 0
+  },
+  {
+   "text": "5.97 J",
+   "left": 508,
+   "top": 119,
+   "right": 590,
+   "bottom": 138,
+   "angle": 0.6096891760826111
+  },
+  {
+   "text": "12.97 D",
+   "left": 494,
+   "top": 221,
+   "right": 591,
+   "bottom": 241,
+   "angle": 0
+  },
+  {
+   "text": "30.23",
+   "left": 432,
+   "top": 356,
+   "right": 501,
+   "bottom": 376,
+   "angle": 0
+  },
+  {
+   "text": "1.73 J",
+   "left": 509,
+   "top": 152,
+   "right": 590,
+   "bottom": 174,
+   "angle": 1.4934940338134766
+  },
+  {
+   "text": "8.97 D",
+   "left": 507,
+   "top": 186,
+   "right": 591,
+   "bottom": 208,
+   "angle": 1.3989179134368896
+  },
+  {
+   "text": "2.00-D",
+   "left": 505,
+   "top": 254,
+   "right": 589,
+   "bottom": 274,
+   "angle": 1.0755523443222046
+  }
+ ],
+ "merchant": "Walmart",
+ "total": 30.23,
+ "currency": "$",
+ "unmatched": 0,
+ "hits": [
+  {
+   "t": "WMT",
+   "amount": 30.23,
+   "role": "store",
+   "labels": []
+  }
+ ],
+ "rows": [
+  {
+   "text": "Walmart Supercentre",
+   "t": "WMT",
+   "role": "store"
+  },
+  {
+   "text": "ST. CATHARINES ON L2M 0A1"
+  },
+  {
+   "text": "GV MILK 2% 4L  006038318609  5.97 J",
+   "amount": 5.97,
+   "t": "WMT",
+   "role": "store"
+  },
+  {
+   "text": "BANANAS  000000004011  1.73 J",
+   "amount": 1.73
+  },
+  {
+   "text": "EQ IBUPROFEN  068113172345  8.97 D",
+   "amount": 8.97
+  },
+  {
+   "text": "PAPER TOWEL  006038300000  12.97 D",
+   "amount": 12.97
+  },
+  {
+   "text": "COUPON 6038300000  2.00-D"
+  },
+  {
+   "text": "SUBTOTAL 27.64",
+   "amount": 27.64
+  },
+  {
+   "text": "HST 13.0000 %  2.59",
+   "amount": 2.59
+  },
+  {
+   "text": "TOTAL  30.23",
+   "amount": 30.23
+  },
+  {
+   "text": "# ITEMS SOLD 4"
+  }
+ ]
+}

@@ -1,0 +1,611 @@
+{
+ "file": "esther556_1.jpg",
+ "lines": [
+  {
+   "text": "TRADER JOE'S",
+   "left": 203,
+   "top": 128,
+   "right": 493,
+   "bottom": 176,
+   "angle": -2.2419955730438232
+  },
+  {
+   "text": "2001 Greenville Ave",
+   "left": 219,
+   "top": 199,
+   "right": 393,
+   "bottom": 225,
+   "angle": -2.4492313861846924
+  },
+  {
+   "text": "Dallas TX 75206",
+   "left": 229,
+   "top": 219,
+   "right": 384,
+   "bottom": 245,
+   "angle": -2.517738103866577
+  },
+  {
+   "text": "Store #403- (469) 334-0614",
+   "left": 191,
+   "top": 236,
+   "right": 433,
+   "bottom": 269,
+   "angle": -2.5865345001220703
+  },
+  {
+   "text": "OPEN 8:00AM TO 9:00PM DAILY",
+   "left": 186,
+   "top": 280,
+   "right": 432,
+   "bottom": 311,
+   "angle": -2.7078869342803955
+  },
+  {
+   "text": "R-CARROTS SHREDDED 10 0Z",
+   "left": 125,
+   "top": 328,
+   "right": 340,
+   "bottom": 355,
+   "angle": -2.357095718383789
+  },
+  {
+   "text": "R-CUCUMBERS PERSIAN 1 LB",
+   "left": 126,
+   "top": 347,
+   "right": 343,
+   "bottom": 374,
+   "angle": -1.9873640537261963
+  },
+  {
+   "text": "TOMATOES CRUSHED NO SALT",
+   "left": 128,
+   "top": 368,
+   "right": 342,
+   "bottom": 394,
+   "angle": -2.124213457107544
+  },
+  {
+   "text": "TOMATOES WHOLE NO SALT W\/BASIL",
+   "left": 129,
+   "top": 383,
+   "right": 396,
+   "bottom": 415,
+   "angle": -2.6170825958251953
+  },
+  {
+   "text": "ORGANIC OLD FASHIONED OATMEAL",
+   "left": 131,
+   "top": 404,
+   "right": 391,
+   "bottom": 432,
+   "angle": -2.2596123218536377
+  },
+  {
+   "text": "MINI-PEARL TOMATOES..",
+   "left": 132,
+   "top": 426,
+   "right": 317,
+   "bottom": 451,
+   "angle": -2.420146942138672
+  },
+  {
+   "text": "PKG SHREDDED MOZZARELLA LITE T",
+   "left": 133,
+   "top": 441,
+   "right": 402,
+   "bottom": 471,
+   "angle": -2.3347911834716797
+  },
+  {
+   "text": "FGGS",
+   "left": 141,
+   "top": 470,
+   "right": 173,
+   "bottom": 493,
+   "angle": 10.947405815124512
+  },
+  {
+   "text": "1 DOZ 0RGANIC BROWN.",
+   "left": 189,
+   "top": 461,
+   "right": 354,
+   "bottom": 485,
+   "angle": -2.177356719970703
+  },
+  {
+   "text": "BEANS GARBANZO",
+   "left": 135,
+   "top": 484,
+   "right": 260,
+   "bottom": 505,
+   "angle": -2.2508904933929443
+  },
+  {
+   "text": "SPROUTED CA STYLE",
+   "left": 136,
+   "top": 500,
+   "right": 285,
+   "bottom": 522,
+   "angle": -2.0717124938964844
+  },
+  {
+   "text": "A-AVOCADOS HASS BAG 4CT",
+   "left": 136,
+   "top": 515,
+   "right": 343,
+   "bottom": 540,
+   "angle": -2.3106186389923096
+  },
+  {
+   "text": "A-APPLE BAG JAZZ 2 LB",
+   "left": 136,
+   "top": 532,
+   "right": 326,
+   "bottom": 559,
+   "angle": -2.7508411407470703
+  },
+  {
+   "text": "A-PEPPER BELL EACH XL RED",
+   "left": 136,
+   "top": 551,
+   "right": 364,
+   "bottom": 578,
+   "angle": -2.4488303661346436
+  },
+  {
+   "text": "GROCERY NON TAXABLE",
+   "left": 137,
+   "top": 571,
+   "right": 310,
+   "bottom": 597,
+   "angle": -2.3617231845855713
+  },
+  {
+   "text": "2@0.49",
+   "left": 156,
+   "top": 594,
+   "right": 228,
+   "bottom": 615,
+   "angle": -1.3721953630447388
+  },
+  {
+   "text": "BANANAS ORGANIC",
+   "left": 138,
+   "top": 612,
+   "right": 274,
+   "bottom": 635,
+   "angle": -1.5947563648223877
+  },
+  {
+   "text": "3EA @0.29\/EA",
+   "left": 158,
+   "top": 630,
+   "right": 305,
+   "bottom": 653,
+   "angle": -0.517964243888855
+  },
+  {
+   "text": "CREAMY SALTED PEANUT BUTTER",
+   "left": 140,
+   "top": 645,
+   "right": 389,
+   "bottom": 675,
+   "angle": -2.5750532150268555
+  },
+  {
+   "text": "WHL WHT PITA BREAD",
+   "left": 140,
+   "top": 667,
+   "right": 307,
+   "bottom": 697,
+   "angle": -2.424800157546997
+  },
+  {
+   "text": "GROCERY NON TAXABLE",
+   "left": 140,
+   "top": 688,
+   "right": 318,
+   "bottom": 717,
+   "angle": -3.0614051818847656
+  },
+  {
+   "text": "2@ 0.69",
+   "left": 161,
+   "top": 714,
+   "right": 235,
+   "bottom": 736,
+   "angle": -3.258753776550293
+  },
+  {
+   "text": "SUBTOTAL",
+   "left": 143,
+   "top": 758,
+   "right": 216,
+   "bottom": 778,
+   "angle": -1.669605016708374
+  },
+  {
+   "text": "TOTAL",
+   "left": 145,
+   "top": 779,
+   "right": 230,
+   "bottom": 800,
+   "angle": -3.050722360610962
+  },
+  {
+   "text": "CASH",
+   "left": 145,
+   "top": 797,
+   "right": 217,
+   "bottom": 821,
+   "angle": -4.179568767547607
+  },
+  {
+   "text": "CHANGE",
+   "left": 147,
+   "top": 822,
+   "right": 202,
+   "bottom": 839,
+   "angle": 0
+  },
+  {
+   "text": "ITEMS 22",
+   "left": 150,
+   "top": 862,
+   "right": 224,
+   "bottom": 883,
+   "angle": 0
+  },
+  {
+   "text": "1.29",
+   "left": 431,
+   "top": 325,
+   "right": 464,
+   "bottom": 342,
+   "angle": 0
+  },
+  {
+   "text": "1.99",
+   "left": 435,
+   "top": 345,
+   "right": 466,
+   "bottom": 361,
+   "angle": 0
+  },
+  {
+   "text": "1.59",
+   "left": 433,
+   "top": 365,
+   "right": 465,
+   "bottom": 382,
+   "angle": 0
+  },
+  {
+   "text": "1.59",
+   "left": 433,
+   "top": 385,
+   "right": 465,
+   "bottom": 400,
+   "angle": 0
+  },
+  {
+   "text": "2.69",
+   "left": 432,
+   "top": 404,
+   "right": 465,
+   "bottom": 420,
+   "angle": 0
+  },
+  {
+   "text": "2.49",
+   "left": 434,
+   "top": 422,
+   "right": 465,
+   "bottom": 438,
+   "angle": 0
+  },
+  {
+   "text": "3.99",
+   "left": 432,
+   "top": 438,
+   "right": 463,
+   "bottom": 459,
+   "angle": -2.3347909450531006
+  },
+  {
+   "text": "3.79",
+   "left": 434,
+   "top": 459,
+   "right": 465,
+   "bottom": 474,
+   "angle": 0
+  },
+  {
+   "text": "0.8",
+   "left": 435,
+   "top": 478,
+   "right": 464,
+   "bottom": 492,
+   "angle": 0
+  },
+  {
+   "text": "2.99",
+   "left": 434,
+   "top": 495,
+   "right": 465,
+   "bottom": 512,
+   "angle": 0
+  },
+  {
+   "text": "3.99",
+   "left": 436,
+   "top": 513,
+   "right": 471,
+   "bottom": 530,
+   "angle": 0
+  },
+  {
+   "text": "2.99",
+   "left": 437,
+   "top": 529,
+   "right": 472,
+   "bottom": 548,
+   "angle": 0
+  },
+  {
+   "text": "0.99",
+   "left": 438,
+   "top": 547,
+   "right": 473,
+   "bottom": 566,
+   "angle": 0
+  },
+  {
+   "text": "0.98",
+   "left": 440,
+   "top": 566,
+   "right": 475,
+   "bottom": 586,
+   "angle": 0
+  },
+  {
+   "text": "0.87",
+   "left": 444,
+   "top": 606,
+   "right": 478,
+   "bottom": 623,
+   "angle": 0
+  },
+  {
+   "text": "2.49",
+   "left": 448,
+   "top": 645,
+   "right": 483,
+   "bottom": 665,
+   "angle": 0
+  },
+  {
+   "text": "1.69",
+   "left": 451,
+   "top": 664,
+   "right": 485,
+   "bottom": 681,
+   "angle": 0
+  },
+  {
+   "text": "1.38",
+   "left": 452,
+   "top": 685,
+   "right": 486,
+   "bottom": 700,
+   "angle": 0
+  },
+  {
+   "text": "$38.68",
+   "left": 473,
+   "top": 743,
+   "right": 526,
+   "bottom": 764,
+   "angle": -2.361541509628296
+  },
+  {
+   "text": "$38.68",
+   "left": 473,
+   "top": 759,
+   "right": 529,
+   "bottom": 789,
+   "angle": -10.078167915344238
+  },
+  {
+   "text": "$40.00",
+   "left": 474,
+   "top": 779,
+   "right": 530,
+   "bottom": 806,
+   "angle": -6.311407566070557
+  },
+  {
+   "text": "THANK YOU FOR SHOPPING AT",
+   "left": 229,
+   "top": 905,
+   "right": 457,
+   "bottom": 933,
+   "angle": -2.7884507179260254
+  },
+  {
+   "text": "TRADER JOE'S",
+   "left": 294,
+   "top": 925,
+   "right": 399,
+   "bottom": 946,
+   "angle": -2.8512985706329346
+  },
+  {
+   "text": "Www.traderjoes.com",
+   "left": 267,
+   "top": 941,
+   "right": 431,
+   "bottom": 964,
+   "angle": -3.0319461822509766
+  },
+  {
+   "text": "$1.32",
+   "left": 486,
+   "top": 805,
+   "right": 530,
+   "bottom": 825,
+   "angle": 0
+  },
+  {
+   "text": "Higgins, Ryan",
+   "left": 421,
+   "top": 846,
+   "right": 540,
+   "bottom": 869,
+   "angle": -2.385377883911133
+  },
+  {
+   "text": "06-28-2014 12:34PM 0403 04 1346 4683",
+   "left": 151,
+   "top": 863,
+   "right": 503,
+   "bottom": 900,
+   "angle": -2.8346140384674072
+  }
+ ],
+ "total": 38.68,
+ "currency": "$",
+ "unmatched": 38.68,
+ "hits": [],
+ "rows": [
+  {
+   "text": "TRADER JOE'S"
+  },
+  {
+   "text": "2001 Greenville Ave"
+  },
+  {
+   "text": "Dallas TX 75206"
+  },
+  {
+   "text": "Store #403- (469) 334-0614"
+  },
+  {
+   "text": "OPEN 8:00AM TO 9:00PM DAILY"
+  },
+  {
+   "text": "R-CARROTS SHREDDED 10 0Z  1.29",
+   "amount": 1.29
+  },
+  {
+   "text": "R-CUCUMBERS PERSIAN 1 LB  1.99",
+   "amount": 1.99
+  },
+  {
+   "text": "TOMATOES CRUSHED NO SALT  1.59",
+   "amount": 1.59
+  },
+  {
+   "text": "TOMATOES WHOLE NO SALT W\/BASIL  1.59",
+   "amount": 1.59
+  },
+  {
+   "text": "ORGANIC OLD FASHIONED OATMEAL  2.69",
+   "amount": 2.69
+  },
+  {
+   "text": "MINI-PEARL TOMATOES..  2.49",
+   "amount": 2.49
+  },
+  {
+   "text": "PKG SHREDDED MOZZARELLA LITE T  3.99",
+   "amount": 3.99
+  },
+  {
+   "text": "FGGS  1 DOZ 0RGANIC BROWN.  3.79",
+   "amount": 3.79
+  },
+  {
+   "text": "BEANS GARBANZO  0.8"
+  },
+  {
+   "text": "SPROUTED CA STYLE  2.99",
+   "amount": 2.99
+  },
+  {
+   "text": "A-AVOCADOS HASS BAG 4CT  3.99",
+   "amount": 3.99
+  },
+  {
+   "text": "A-APPLE BAG JAZZ 2 LB  2.99",
+   "amount": 2.99
+  },
+  {
+   "text": "A-PEPPER BELL EACH XL RED  0.99",
+   "amount": 0.99
+  },
+  {
+   "text": "GROCERY NON TAXABLE  0.98",
+   "amount": 0.98
+  },
+  {
+   "text": "2@0.49",
+   "amount": 0.49
+  },
+  {
+   "text": "BANANAS ORGANIC  0.87",
+   "amount": 0.87
+  },
+  {
+   "text": "3EA @0.29\/EA"
+  },
+  {
+   "text": "CREAMY SALTED PEANUT BUTTER  2.49",
+   "amount": 2.49
+  },
+  {
+   "text": "WHL WHT PITA BREAD  1.69",
+   "amount": 1.69
+  },
+  {
+   "text": "GROCERY NON TAXABLE  1.38",
+   "amount": 1.38
+  },
+  {
+   "text": "2@ 0.69",
+   "amount": 0.69
+  },
+  {
+   "text": "SUBTOTAL  $38.68",
+   "amount": 38.68
+  },
+  {
+   "text": "TOTAL  $38.68",
+   "amount": 38.68
+  },
+  {
+   "text": "CASH  $40.00",
+   "amount": 40
+  },
+  {
+   "text": "CHANGE  $1.32",
+   "amount": 1.32
+  },
+  {
+   "text": "ITEMS 22  Higgins, Ryan"
+  },
+  {
+   "text": "06-28-2014 12:34PM 0403 04 1346 4683"
+  },
+  {
+   "text": "THANK YOU FOR SHOPPING AT"
+  },
+  {
+   "text": "TRADER JOE'S"
+  },
+  {
+   "text": "Www.traderjoes.com"
+  }
+ ]
+}

@@ -1,0 +1,205 @@
+{
+ "file": "esther556_9.jpg",
+ "lines": [
+  {
+   "text": "09\/08\/14",
+   "left": 136,
+   "top": 267,
+   "right": 182,
+   "bottom": 284,
+   "angle": 0
+  },
+  {
+   "text": "CHICH",
+   "left": 136,
+   "top": 317,
+   "right": 171,
+   "bottom": 341,
+   "angle": -14.03624439239502
+  },
+  {
+   "text": "KRF",
+   "left": 114,
+   "top": 574,
+   "right": 137,
+   "bottom": 591,
+   "angle": 0
+  },
+  {
+   "text": "WinCo",
+   "left": 187,
+   "top": 113,
+   "right": 375,
+   "bottom": 156,
+   "angle": 1.6440874338150024
+  },
+  {
+   "text": "DDLES",
+   "left": 182,
+   "top": 534,
+   "right": 216,
+   "bottom": 546,
+   "angle": 0
+  },
+  {
+   "text": "84",
+   "left": 201,
+   "top": 549,
+   "right": 220,
+   "bottom": 564,
+   "angle": 0
+  },
+  {
+   "text": "OO DS",
+   "left": 250,
+   "top": 155,
+   "right": 345,
+   "bottom": 180,
+   "angle": 2.534590482711792
+  },
+  {
+   "text": "NGS 26840ose",
+   "left": 189,
+   "top": 302,
+   "right": 309,
+   "bottom": 324,
+   "angle": 0
+  },
+  {
+   "text": "Store MÖ12A",
+   "left": 244,
+   "top": 220,
+   "right": 311,
+   "bottom": 238,
+   "angle": 0
+  },
+  {
+   "text": "T SLD 7111719300",
+   "left": 177,
+   "top": 707,
+   "right": 309,
+   "bottom": 726,
+   "angle": 0
+  },
+  {
+   "text": "270004415",
+   "left": 225,
+   "top": 736,
+   "right": 306,
+   "bottom": 754,
+   "angle": 0
+  },
+  {
+   "text": "M PNAPL CHNKY 2400000164",
+   "left": 97,
+   "top": 771,
+   "right": 313,
+   "bottom": 793,
+   "angle": 1.4926700592041016
+  },
+  {
+   "text": "Z759306333",
+   "left": 221,
+   "top": 812,
+   "right": 309,
+   "bottom": 832,
+   "angle": 0
+  },
+  {
+   "text": "WINCO HOMO MILK 7055240600",
+   "left": 85,
+   "top": 838,
+   "right": 309,
+   "bottom": 860,
+   "angle": 0
+  },
+  {
+   "text": "SIRTAPOS83 7280",
+   "left": 192,
+   "top": 864,
+   "right": 307,
+   "bottom": 886,
+   "angle": 0
+  },
+  {
+   "text": "TOTAL",
+   "left": 188,
+   "top": 929,
+   "right": 224,
+   "bottom": 942,
+   "angle": 0
+  },
+  {
+   "text": "TOTAL TAX",
+   "left": 188,
+   "top": 893,
+   "right": 264,
+   "bottom": 910,
+   "angle": 0
+  },
+  {
+   "text": "11:16:24",
+   "left": 352,
+   "top": 279,
+   "right": 404,
+   "bottom": 290,
+   "angle": 0
+  }
+ ],
+ "currency": "$",
+ "unmatched": 0,
+ "hits": [],
+ "rows": [
+  {
+   "text": "WinCo"
+  },
+  {
+   "text": "OO DS"
+  },
+  {
+   "text": "Store MÖ12A"
+  },
+  {
+   "text": "09\/08\/14  11:16:24"
+  },
+  {
+   "text": "NGS 26840ose"
+  },
+  {
+   "text": "CHICH"
+  },
+  {
+   "text": "DDLES"
+  },
+  {
+   "text": "84"
+  },
+  {
+   "text": "KRF"
+  },
+  {
+   "text": "T SLD 7111719300"
+  },
+  {
+   "text": "270004415"
+  },
+  {
+   "text": "M PNAPL CHNKY 2400000164"
+  },
+  {
+   "text": "Z759306333"
+  },
+  {
+   "text": "WINCO HOMO MILK 7055240600"
+  },
+  {
+   "text": "SIRTAPOS83 7280"
+  },
+  {
+   "text": "TOTAL TAX"
+  },
+  {
+   "text": "TOTAL"
+  }
+ ]
+}
