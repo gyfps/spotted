@@ -4,7 +4,7 @@
 
 An Android app for the Solana Seeker, built for the *Long Tail* hackathon (CoinGecko × Superteam), Seeker Mobile Apps track.
 
-<img src="docs/scan.gif" width="240" alt="A sample Walmart receipt is read on the phone and every listed company on it is highlighted"> <img src="docs/screens.png" width="560" alt="Spotted: receipt, who got your money, shadow portfolio, company, buy">
+![A Walmart receipt read on the phone with each listed company highlighted; who gets your money; Netflix as stock; the Coca-Cola page; buying KOx](docs/hero.gif)
 
 [Download the APK](https://github.com/gyfps/spotted/releases/latest/download/spotted.apk) · [Demo video](#demo) · [How it works](#how-it-works)
 
