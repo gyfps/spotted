@@ -10,7 +10,7 @@ An Android app for the Solana Seeker, built for the *Long Tail* hackathon (CoinG
 
 ## For judges
 
-| | |
+| | What to know |
 |---|---|
 | Try it in 30 seconds | Install [`spotted.apk`](https://github.com/gyfps/spotted/releases/latest/download/spotted.apk), open it, tap **Try a sample receipt**. Six sample receipts are bundled (Walmart, McDonald's, a pharmacy, a tilted photo of a Home Depot receipt, an Uber Eats e-mail, Costco); they go through the same on-device OCR as a photo. |
 | No phone? | `spotted-emulator.apk` in the same release runs on an x86_64 Android emulator. Install Solana Mobile's [FakeWallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases) to connect and sign without funds. |
