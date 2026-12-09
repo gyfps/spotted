@@ -92,5 +92,7 @@ dependencies {
     implementation(libs.glance.appwidget)
     implementation(libs.work.runtime)
     testImplementation(libs.junit)
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
