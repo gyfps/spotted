@@ -1,6 +1,7 @@
 package app.spotted
 
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.spotted.core.ReceiptParser
@@ -22,9 +23,13 @@ class CorpusTest {
     @Test fun readCorpus() = runBlocking {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val app = ctx.applicationContext as SpottedApp
-        val dir = File(ctx.getExternalFilesDir(null), "corpus")
         val out = File(ctx.getExternalFilesDir(null), "corpus_out").apply { mkdirs() }
-        val files = dir.listFiles { f -> f.extension.lowercase() in setOf("jpg", "jpeg", "png") }.orEmpty().sortedBy { it.name }
+        // adb pushes the pictures to /data/local/tmp, which only the shell can read: copy them through it.
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun shell(cmd: String): ByteArray = ParcelFileDescriptor.AutoCloseInputStream(ui.executeShellCommand(cmd)).use { it.readBytes() }
+        val names = String(shell("ls $SRC")).lines().map { it.trim() }
+            .filter { it.substringAfterLast('.').lowercase() in setOf("jpg", "jpeg", "png") }.sorted()
+        val files = names.map { n -> File(ctx.cacheDir, n).apply { writeBytes(shell("cat $SRC/$n")) } }
         for (f in files) {
             val text = Ocr.read(Ocr.image(ctx, Uri.fromFile(f)))
             val lines = Ocr.lines(text)
@@ -43,4 +48,6 @@ class CorpusTest {
         }
         File(out, "done.txt").writeText("${files.size}\n")
     }
+
+    private companion object { const val SRC = "/data/local/tmp/corpus" }
 }

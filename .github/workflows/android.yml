@@ -208,8 +208,8 @@ jobs:
           script: |
             adb install -r app/build/outputs/apk/debug/app-x86_64-debug.apk
             adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-            adb shell mkdir -p /sdcard/Android/data/app.spotted.seeker/files/corpus
-            adb push corpus/. /sdcard/Android/data/app.spotted.seeker/files/corpus/
+            adb shell mkdir -p /data/local/tmp/corpus
+            adb push corpus/. /data/local/tmp/corpus/
             adb shell am instrument -w -e class app.spotted.CorpusTest app.spotted.seeker.test/androidx.test.runner.AndroidJUnitRunner | tee instrument.txt
             mkdir -p out && adb pull /sdcard/Android/data/app.spotted.seeker/files/corpus_out/. out/ || true
             cp instrument.txt out/ || true
