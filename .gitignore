@@ -11,3 +11,4 @@ keys/
 !app/spotted-demo.keystore
 demo_out/
 node_modules/
+build-icon/
