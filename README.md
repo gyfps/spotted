@@ -6,7 +6,7 @@ An Android app for the Solana Seeker, built for the *Long Tail* hackathon (CoinG
 
 ![A Walmart receipt read on the phone with each listed company highlighted; who gets your money; Netflix as stock; the Coca-Cola page; buying KOx](docs/hero.gif)
 
-[Download the APK](https://github.com/gyfps/spotted/releases/latest/download/spotted.apk) · [Demo video](#demo) · [How it works](#how-it-works)
+[Download the APK](https://github.com/gyfps/spotted/releases/latest/download/spotted.apk) · [Demo video on X](https://x.com/edklwdjagio/status/2131076551718387852) · [How it works](#how-it-works)
 
 ## For judges
 
@@ -95,7 +95,9 @@ Code map: [`core/`](app/src/main/java/app/spotted/core) (catalog, receipt parser
 
 ## Demo
 
-**[Watch the 2½-minute demo (docs/demo.mp4)](docs/demo.mp4)**: receipts scanned and a line fixed, an e-mailed Uber Eats receipt, a Netflix subscription, the shadow portfolio, a company, a quote in USDC, SKR and SOL with the fair-price check, signing over Mobile Wallet Adapter, a product, the digest and the widget. Recorded on an Android emulator by [`scripts/demo.py`](scripts/demo.py) in CI, with Solana Mobile's FakeWallet standing in for a funded Seeker wallet.
+**[Watch the 2½-minute demo on X](https://x.com/edklwdjagio/status/2131076551718387852)** (also in the repo as [`docs/demo.mp4`](docs/demo.mp4)): receipts scanned and a line fixed, an e-mailed Uber Eats receipt, a Netflix subscription, the shadow portfolio, a company, a quote in USDC, SKR and SOL with the fair-price check, signing over Mobile Wallet Adapter, a product, the digest and the widget. Recorded on an Android emulator by [`scripts/demo.py`](scripts/demo.py) in CI, with Solana Mobile's FakeWallet standing in for a funded Seeker wallet.
+
+<details><summary>Every screen, from the latest end-to-end run</summary>
 
 | Receipt | Fix a line | E-mailed receipt | Subscription | Shadow portfolio |
 |---|---|---|---|---|
@@ -104,6 +106,8 @@ Code map: [`core/`](app/src/main/java/app/spotted/core) (catalog, receipt parser
 | Company | Own a slice | Product | Digest | Widget |
 |---|---|---|---|---|
 | ![](docs/company.png) | ![](docs/buy.png) | ![](docs/product.png) | ![](docs/digest.png) | ![](docs/widget.png) |
+
+</details>
 
 ## Install
 
