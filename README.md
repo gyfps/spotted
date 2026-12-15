@@ -19,6 +19,16 @@ An Android app for the Solana Seeker, built for the *Long Tail* hackathon (CoinG
 | Evidence | Every push builds the APK, runs the [unit tests](app/src/test/java/app/spotted/core/ReceiptParserTest.kt) and an [end-to-end run on an emulator](scripts/e2e.py) ([CI](https://github.com/gyfps/spotted/actions/workflows/android.yml)); screenshots of each step are pushed to the [`e2e` branch](https://github.com/gyfps/spotted/tree/e2e). Real paper too: 25 photos of real receipts from public GitHub repositories (Walmart, Costco, Sam's Club, Whole Foods) are read by ML Kit on an emulator and [replayed as a unit test](app/src/test/java/app/spotted/core/CorpusReplayTest.kt); the store and the total come out right on all 25. |
 | No key in the app | CoinGecko's Pro API is called by a scheduled GitHub Action (the key is a repository secret) that publishes [`data/market.json`](data/market.json); the APK only reads that file and keyless endpoints. |
 
+## How it meets the judging criteria
+
+| Criterion | In Spotted |
+|---|---|
+| Usefulness | Turns something everyone already has, a receipt, into who got the money and what that money would be worth as their stock, and lets a newcomer own a slice of those companies for a few dollars without knowing a ticker. |
+| CoinGecko data at work | CoinGecko prices and a year of daily closes for the 75 companies with a tokenized stock on Solana drive the shadow portfolio; GeckoTerminal gives live prices and pool depth; every buy is checked against CoinGecko's price before signing. |
+| Execution | A native Android APK, built and tested on every push: unit tests, 25 real receipt photos replayed through on-device OCR, and an end-to-end run on an emulator with screenshots of every step. |
+| Solana Mobile integration | Mobile Wallet Adapter (sign and send) on mainnet, SKR as a payment currency, the Seeker Genesis Token read on chain, Token-2022 balances, and phone-only surfaces: camera, share sheet, home-screen widget and a weekly notification. |
+| Design and demo | One flow, scan → who got your money → own a slice, readable at a glance; six sample receipts so it can be judged without a receipt or funds; demo video linked above. |
+
 ## The idea, measured
 
 Peter Lynch's advice was to buy what you know. Most people already pay the same few companies every week; they just never own any of them. Take the sample Walmart receipt ($52.07: Walmart $11.39, Coca-Cola $7.98, PepsiCo $5.76, P&G $26.94) and buy it every week for a year, then put the same dollars, on paper, into those four companies' stock at each week's close:
